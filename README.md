@@ -3,6 +3,10 @@
 Een werkplaats waarin juristen zelf agents bouwen en stap voor stap zien wat die doen.
 Werknaam; een product van Legal Pace.
 
+**Live:** https://de-klerk.vercel.app (Vercel-project `de-klerk`, bouwt vanzelf bij elke wijziging op `main`)
+
+De repo heet `jufvrouwjannie`, naar de assistent uit Debiteuren Crediteuren.
+
 ## Wat er nu staat
 
 Een klikbare eerste versie. De voorbeeldagent is de **Termijnbewaker** (termijn voor hoger beroep, art. 339 lid 1 Rv en de Algemene termijnenwet).
