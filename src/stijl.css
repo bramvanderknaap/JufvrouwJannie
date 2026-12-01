@@ -332,3 +332,125 @@ body.techniek .tech{display:block!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-transparency:reduce){.zij,.balk,.pop,.melding{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--vlak)}}
 @media (prefers-contrast:more){:root{--scheid:rgba(60,60,67,.45)}.groep,.tegel,.pagina{box-shadow:0 0 0 1px var(--label3)}}
+
+/* =========================================================
+   Zelfwijzend: welkom, stappen in de zijbalk, volgende stap
+   ========================================================= */
+.nav-agents{display:flex;flex-direction:column;gap:4px}
+.zij .agentregel{gap:9px}
+.zij .agentregel .nm,.zij a.zwak .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;flex:none}
+.zij a .mini svg.ic{width:14px;height:14px;stroke-width:2;color:#fff}
+.zij a.zwak .mini{opacity:.75}
+.gedeeld-ic{margin-left:auto;display:inline-flex}
+.zij a .gedeeld-ic svg.ic{width:15px;height:15px;color:var(--groen)}
+.snr{width:18px;height:18px;border-radius:50%;background:var(--vul);color:var(--label2);display:inline-grid;place-items:center;font-size:11px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.zij a .snr svg.ic{width:12px;height:12px;color:var(--label2);stroke-width:2}
+.zij a[aria-current="page"] .snr{background:var(--tint);color:var(--op-tint)}
+.zij a.sub{padding-top:5px;padding-bottom:5px}
+.nieuwlink{color:var(--tint)!important;margin-top:2px}
+
+.welkom{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:16px 18px 18px;margin-top:22px}
+.welkom-kop{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.welkom-kop b{font-size:15px;font-weight:600}
+.welkom-kop .platknop{font-size:13px}
+.welkom ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.welkom li{display:flex;gap:10px;align-items:flex-start}
+.welkom .nr{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--op-tint);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.welkom li b{display:block;font-size:14.5px;font-weight:600}
+.welkom li p{font-size:13.5px;color:var(--label2);margin-top:2px}
+
+.stapnr{font-size:13px;font-weight:600;color:var(--tint);margin:4px 0 4px;letter-spacing:-.003em}
+.volgende{display:flex;align-items:center;gap:16px;margin-top:36px;padding:16px 18px;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw)}
+.volgende .tekst{flex:1;min-width:0;display:grid;gap:1px}
+.volgende .tekst span{font-size:12.5px;color:var(--label2)}
+.volgende .tekst b{font-size:16px;font-weight:600;letter-spacing:-.012em}
+.volgende .tekst small{font-size:13.5px;color:var(--label2)}
+.volgende .knop{height:38px;padding:0 16px 0 18px}
+.volgende .knop svg.ic{width:16px;height:16px;stroke-width:2.2}
+
+.lid-erbij{display:block;border:0;background:none;color:var(--tint);font:500 13.5px var(--sans);padding:6px 0 0;margin-left:-2px;opacity:.75;transition:opacity .15s}
+.lid-erbij:hover,.lid-erbij:focus-visible{opacity:1}
+.pagina.alleen-lezen .lid p{padding:1px 0}
+
+.herkomst{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--label2);margin-top:8px}
+.herkomst svg.ic{width:15px;height:15px}
+.naamform{display:flex;gap:10px;align-items:center;margin:-14px 0 22px;flex-wrap:wrap}
+.naamform input{border:0;background:var(--vul);border-radius:8px;padding:6px 10px;font-size:15px;min-width:min(320px,100%)}
+
+.tegel-nieuw{border:1.5px dashed var(--scheid);background:transparent;box-shadow:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tegel-nieuw .ikoon{background:var(--tint-zacht);color:var(--tint)}
+.tegel-nieuw:hover{border-color:var(--tint)}
+.gedeeld-tekst{display:inline-flex;align-items:center;gap:3px;color:var(--groen)}
+.gedeeld-tekst svg.ic{width:13px;height:13px}
+.hartjes{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.hartjes svg.ic{width:15px;height:15px;color:var(--rood-vul);fill:var(--rood-vul);stroke:none}
+
+body.is-termijn .niet-termijn{display:none!important}
+body:not(.is-termijn) .alleen-termijn{display:none!important}
+.leegvak{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:22px 22px;max-width:62ch}
+.leegvak b{font-size:16px;font-weight:600}
+.leegvak p{font-size:14.5px;color:var(--label2);margin-top:6px}
+
+/* =========================================================
+   Delen en Bibliotheek
+   ========================================================= */
+.invulrij{align-items:flex-start;flex-wrap:wrap;cursor:default}
+.invulrij .tekst{flex:0 0 190px;padding-top:6px}
+.invulrij input,.invulrij textarea{flex:1;min-width:200px;border:0;background:var(--vul2);border-radius:8px;padding:7px 10px;font-size:15px;line-height:1.45;resize:vertical;outline:none}
+.invulrij input:focus,.invulrij textarea:focus{background:var(--tint-zacht)}
+.invulrij select{margin-top:4px}
+.kies{border:0;background:var(--vul);border-radius:7px;padding:4px 8px;font-size:13.5px}
+.vinkvak{width:20px;height:20px;accent-color:var(--tint);flex:none;margin:0}
+.gedeeld-status>svg.ic{color:var(--groen);margin-top:1px}
+.gedeeld-status p{font-size:14.5px}
+
+.bieb-balk{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bieb-zoek{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--vlak);border-radius:10px;box-shadow:var(--schaduw);padding:0 12px;height:40px;color:var(--label2)}
+.bieb-zoek input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:15px}
+#biebGebieden{margin-top:14px}
+.voorbeelden button[aria-pressed="true"]{background:var(--label);color:var(--bg)}
+.bieb-lijst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.bieb-kaart{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;animation:in .35s var(--veer) both}
+.bieb-kaart.voorbeeld{max-width:440px}
+.bk-kop{display:flex;gap:11px;align-items:center}
+.bk-titel{min-width:0;display:grid}
+.bk-titel b{font-size:16px;font-weight:600;letter-spacing:-.012em}
+.bk-titel span{font-size:13px;color:var(--label2)}
+.van-jou{font-style:normal;font-size:11.5px;font-weight:600;color:var(--tint);background:var(--tint-zacht);border-radius:5px;padding:1px 6px;margin-left:4px}
+.bk-tekst{font-size:14px;color:var(--label2);flex:1}
+.bk-voet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--label2)}
+.label-gebied{display:inline-block;background:var(--vul2);color:var(--label);border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:500}
+.bk-proef{display:inline-flex;align-items:center;gap:4px}
+.bk-proef svg.ic{width:14px;height:14px}
+.bk-proef.vol{color:var(--groen)}
+.bk-acties{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hartknop{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;border:0;background:var(--vul2);color:var(--label);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .15s,transform .1s}
+.hartknop svg.ic{width:16px;height:16px;stroke-width:1.9;transition:transform .3s var(--veer)}
+.hartknop:hover{background:var(--vul)}
+.hartknop:active{transform:scale(.95)}
+.hartknop[aria-pressed="true"]{background:color-mix(in srgb,var(--rood-vul) 14%,transparent);color:var(--rood)}
+.hartknop[aria-pressed="true"] svg.ic{fill:var(--rood-vul);stroke:var(--rood-vul)}
+.hartknop.klop svg.ic{animation:klop .45s var(--veer)}
+@keyframes klop{40%{transform:scale(1.3)}}
+.hartknop.stil{background:none;padding:0;color:var(--label2);cursor:default}
+.hartknop.groot{height:34px;padding:0 14px;font-size:14px}
+
+.terug{display:inline-block;font-size:14px;font-weight:500;margin:6px 0 6px}
+.gd-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--label2);margin-top:10px}
+.gd-meta svg.ic{width:15px;height:15px}
+.gd-acties{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .nav-agents{display:contents}
+  .nieuwlink{display:none!important}
+  .zij a .mini{display:none}
+  .zij a .snr{display:none}
+  .welkom ol{grid-template-columns:minmax(0,1fr);gap:12px}
+  .bieb-lijst{grid-template-columns:minmax(0,1fr)}
+  .volgende{flex-direction:column;align-items:stretch}
+  .volgende .knop{justify-content:center}
+  .invulrij .tekst{flex-basis:100%;padding-top:0}
+  .invulrij input,.invulrij textarea{min-width:0;width:100%}
+  .bk-acties{margin-left:0;width:100%;justify-content:flex-end}
+}
