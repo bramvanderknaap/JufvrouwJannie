@@ -413,7 +413,7 @@ function tekenStartBieb(){
 function tekenOverzicht(){
   $("#ovNaam").textContent=huidig.naam;$("#ovOmschr").textContent=huidig.omschrijving;
   const h=$("#ovHerkomst");h.hidden=!huidig.herkomst;if(huidig.herkomst)h.innerHTML=`${ic("kopie")} Overgenomen uit de Bibliotheek: ${esc(huidig.herkomst.naam)} van ${esc(huidig.herkomst.auteur)}`;
-  $("#ovInstr").textContent=`${huidig.artikelen.length} artikelen`;
+  $("#ovInstr").textContent=`${huidig.artikelen.length} onderdelen`;
   $("#ovDelenSub").textContent=huidig.publiek?`In de Bibliotheek sinds ${datum(huidig.publiek.datum,false)}`:"Nog niet in de Bibliotheek";
   $("#ovDelen").textContent=huidig.publiek?"Gedeeld":"";
   $("#ovLikes").textContent=huidig.publiek?"0":"–";$("#ovLikesLink").textContent=huidig.publiek?"waarderingen":"nog niet gedeeld";
@@ -424,8 +424,8 @@ $("#naamForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#naam
 
 /* ===== instructie ===== */
 function tekenInstructie(){
-  $("#instructieTekst").innerHTML=`<p class="titel">Instructie voor ${esc(huidig.naam)}</p>`+huidig.artikelen.map((a,i)=>`<div class="artikel" data-a="${i}"><h3><span>Artikel ${i+1}</span>${esc(a.kop)}</h3>
-    ${a.leden.map((l,j)=>`<div class="lid"><span class="nr">${i+1}.${j+1}</span><textarea class="schrijf" rows="1" data-l="${j}" aria-label="Lid ${i+1}.${j+1}">${esc(l)}</textarea></div>`).join("")}
+  $("#instructieTekst").innerHTML=`<p class="titel">Instructie voor ${esc(huidig.naam)}</p>`+huidig.artikelen.map((a,i)=>`<div class="artikel" data-a="${i}"><h3><span>${i+1}</span>${esc(a.kop)}</h3>
+    ${a.leden.map((l,j)=>`<div class="lid"><span class="nr">${i+1}.${j+1}</span><textarea class="schrijf" rows="1" data-l="${j}" aria-label="Afspraak ${i+1}.${j+1}">${esc(l)}</textarea></div>`).join("")}
     <button class="lid-erbij" type="button" data-erbij="${i}">+ Regel toevoegen</button></div>`).join("");
   $("#voorstel44").hidden=!huidig.termijn||huidig.v44klaar;
   systeemPrompt();requestAnimationFrame(groei);
@@ -444,7 +444,7 @@ $("#opzetWeg").addEventListener("click",()=>{huidig.nieuw=false;$("#opzetBanner"
 $$("[data-v44]").forEach(b=>b.addEventListener("click",()=>{
   const t=termijnAgent();t.v44klaar=true;
   if(b.dataset.v44==="ja"){t.artikelen[3].leden.push("Je geeft geen oordeel over de kans van slagen van het hoger beroep.");tekenInstructie();
-    const ls=$$('#instructieTekst .artikel[data-a="3"] .lid');ls[ls.length-1].classList.add("nieuw");melding("Toegevoegd als 4.4");bewaar()}
+    const ls=$$('#instructieTekst .artikel[data-a="3"] .lid');ls[ls.length-1].classList.add("nieuw");melding("Toegevoegd bij Grenzen");bewaar()}
   $("#voorstel44").hidden=true;tekenOverzicht();
 }));
 
@@ -546,7 +546,7 @@ const CODE_LUS=[
  ['  // 1. denken: stuur alles naar het taalmodel',''],
  ['  const antwoord = await client.messages.create({','denk'],
  ['    model: "claude-opus-5-5",','denk'],
- ['    system: instructie,   // de artikelen uit Instructie','denk'],
+ ['    system: instructie,   // de tekst uit Instructie','denk'],
  ['    tools: gereedschap,   // wat aanstaat bij Gereedschap','denk'],
  ['    messages: berichten,  // alles tot nu toe','denk'],
  ['    max_tokens: 16000,','denk'],
@@ -618,7 +618,7 @@ async function draai(){
   log(`start met ${S.model==="online"?"claude-opus-5-5":"EuroLLM 9B via LM Studio (localhost)"}`);push({role:"user",content:taak});
 
   nieuweRonde();fase("denk");await wacht(600);
-  await denk("Het gaat om hoger beroep tegen een vonnis van de rechtbank. Volgens lid 3.1 van mijn instructie zoek ik eerst het artikel op dat de termijn regelt.");
+  await denk("Het gaat om hoger beroep tegen een vonnis van de rechtbank. Volgens afspraak 3.1 in mijn instructie zoek ik eerst het artikel op dat de termijn regelt.");
   const tu1={type:"tool_use",id:"toolu_01",name:"zoek_wetsartikel",input:{wet:"Rv",artikel:"339",lid:1}};
   push({role:"assistant",content:[tu1]});await wacht(250);fase("doe");log("model vraagt zoek_wetsartikel(Rv, 339, lid 1)");
   item("tool",'<p class="tl-tekst">Zoekt artikel 339 lid 1 Wetboek van Burgerlijke Rechtsvordering op.</p>',tu1,'<span>wetsartikel opzoeken</span>');
@@ -627,7 +627,7 @@ async function draai(){
   push({role:"user",content:[{type:"tool_result",tool_use_id:"toolu_01",content:ART339}]});await wacht(650);
 
   nieuweRonde();fase("denk");await wacht(500);
-  await denk("Drie maanden, te rekenen van 5 september 2026. Dat reken ik niet uit mijn hoofd uit (lid 3.2), maar met het rekengereedschap.");
+  await denk("Drie maanden, te rekenen van 5 september 2026. Dat reken ik niet uit mijn hoofd uit (afspraak 3.2), maar met het rekengereedschap.");
   const inv={startdatum:"2026-09-05",maanden:3},tu2={type:"tool_use",id:"toolu_02",name:"bereken_termijn",input:inv};
   push({role:"assistant",content:[tu2]});await wacht(250);fase("doe");log('model vraagt bereken_termijn("2026-09-05", 3)');
   item("tool",'<p class="tl-tekst">Rekent drie maanden vanaf 5 september 2026.</p>',tu2,'<span>termijn berekenen</span>');
@@ -755,7 +755,7 @@ function tekenGedeeld(){
     `<button type="button" class="hartknop groot" data-like="${b.id}" aria-pressed="${!!OPS.likes[b.id]}">${ic("hart")}<span>${likes(b)}</span> Waardeer</button><button type="button" class="knop" id="gdNeemOver">${ic("kopie")}Neem over</button>`;
   if(b.eigen)$("#gdNaarEigen").addEventListener("click",e=>{e.preventDefault();kies(b.eigen.id,"overzicht")});
   else $("#gdNeemOver").addEventListener("click",()=>neemOver(b));
-  $("#gdInstr").innerHTML=b.artikelen.map((a,i)=>`<div class="artikel"><h3><span>Artikel ${i+1}</span>${esc(a.kop)}</h3>${a.leden.map((l,j)=>`<div class="lid"><span class="nr">${i+1}.${j+1}</span><p>${esc(l)}</p></div>`).join("")}</div>`).join("");
+  $("#gdInstr").innerHTML=b.artikelen.map((a,i)=>`<div class="artikel"><h3><span>${i+1}</span>${esc(a.kop)}</h3>${a.leden.map((l,j)=>`<div class="lid"><span class="nr">${i+1}.${j+1}</span><p>${esc(l)}</p></div>`).join("")}</div>`).join("");
   $("#gdTools").innerHTML=b.tools.map(id=>{const t=TOOLS[id];return `<div class="rij"><span class="ikoon ${t.kleur}">${t.svg?ic(t.svg):t.icoon}</span><span class="tekst">${t.naam}<small>${t.tekst}</small></span></div>`}).join("");
 }
 function neemOver(b){
