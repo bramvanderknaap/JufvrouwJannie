@@ -33,6 +33,6 @@ createServer(async (vraag, antwoord) => {
     antwoord.writeHead(404, { ...KOPPEN, "Content-Type": "text/plain; charset=utf-8" });
     antwoord.end("Niet gevonden");
   }
-}).listen(POORT, () => {
+}).listen(POORT, "127.0.0.1", () => { // alleen bereikbaar op deze computer zelf, dus geen firewallvraag
   console.log(`\nDe Klerk draait op http://localhost:${POORT}\nPas iets aan in de map site/ en ververs je browser. Stoppen: Ctrl+C\n`);
 });
