@@ -1,7 +1,7 @@
-# De Klerk
+# De Junior
 
 Een werkplaats waarin juristen zelf agents bouwen en stap voor stap zien wat die doen.
-Werknaam; een product van Legal Pace.
+Een product van Legal Pace. Heette eerst De Klerk (werknaam); sinds 1 december 2026 De Junior.
 
 **Live:** https://de-klerk.vercel.app (Vercel-project `de-klerk`, bouwt vanzelf bij elke wijziging op `main`)
 
