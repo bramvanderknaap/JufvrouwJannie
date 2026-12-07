@@ -55,8 +55,11 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .zij a:hover{background:var(--vul2)}
 .zij a[aria-current="page"]{background:var(--vul)}
 .zij a.sub{padding-left:22px}
-.zij a .stip{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--oranje-vul)}
-.zij a .stip.ok{background:var(--groen-vul)}
+.zij a .navstand{margin-left:auto;font-size:12px;font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums}
+.zij a .navstand.ok{color:var(--groen)}
+.zij a .navstand.mis{color:var(--oranje)}
+.substappen{display:contents}
+.zij a.sub2{padding-left:36px}
 .zij .agentregel{font-weight:600}
 .zij .agentregel small{margin-left:auto;font-weight:400;font-size:12px;color:var(--label2)}
 .zij a.zwak{color:var(--label2)}
@@ -315,7 +318,8 @@ body.techniek .tech{display:block!important}
   .zij a{flex:none;white-space:nowrap;padding:6px 10px}
   .zij a.sub{padding-left:10px}
   .zij a .ic{display:none}
-  .zij a .stip{margin-left:4px}
+  .zij a .navstand{margin-left:6px}
+  .zij a.sub2{padding-left:10px}
   .balk{top:calc(env(safe-area-inset-top,0px) + 47px);height:52px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
   .vraagveld{width:auto;flex:1;min-width:0}
   #balkProef{padding-left:12px;padding-right:12px}#balkProef .lbl{display:none}
@@ -456,3 +460,141 @@ body:not(.is-termijn) .alleen-termijn{display:none!important}
   .invulrij input,.invulrij textarea{min-width:0;width:100%}
   .bk-acties{margin-left:0;width:100%;justify-content:flex-end}
 }
+
+/* ===== echte of nagespeelde agent ===== */
+.modus{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--label2);margin:4px 0 16px;line-height:1.45}
+.modus:empty{display:none}
+.modus .bol{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--label3)}
+.modus.echt .bol{background:var(--groen-vul)}
+.modus b{color:var(--label);font-weight:600}
+.codevak{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:14px 16px;margin:0 0 16px}
+.codevak .tekst{flex:1 1 260px;min-width:0}
+.codevak small{display:block;font-size:13px;color:var(--label2);margin-top:2px}
+.codevak input{height:32px;border-radius:8px;border:.5px solid var(--scheid);background:var(--bg);padding:0 10px;font-size:15px;width:180px;color:inherit}
+.tl-fout{margin-top:4px;color:var(--rood);font-size:14px}
+.citaat a,.antwoordkaart a{color:var(--tint)}
+.opsom span{display:block;padding-left:14px;position:relative}
+.opsom span::before{content:"•";position:absolute;left:2px;color:var(--label2)}
+.opsom span+span{margin-top:3px}
+.denk-vol{white-space:pre-wrap}
+.pz-antwoord{margin-top:4px;font-size:13px}
+.pz-antwoord summary{cursor:pointer;color:var(--tint);list-style:none}
+.pz-antwoord summary::-webkit-details-marker{display:none}
+.pz-antwoord div{margin-top:6px;white-space:pre-wrap;color:var(--label2);max-height:220px;overflow:auto}
+.verbruik{font-size:12.5px;color:var(--label3);margin-top:6px}
+
+/* =========================================================
+   Vraag stellen: formulier, antwoord bovenaan
+   ========================================================= */
+.vraagkaart{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px 18px 14px;max-width:720px}
+.velden{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end}
+.veld{display:grid;gap:6px}
+.veld>span,.eigenvraag>span{font-size:13px;font-weight:600;color:var(--label2)}
+.veld input[type=date]{border:0;background:var(--vul);border-radius:9px;padding:0 12px;height:38px;font:500 16px var(--sans);color:var(--label);min-width:190px}
+.veld .seg{height:38px;align-items:stretch}
+.veld .seg button{padding:0 14px;font-size:14px}
+.vinkregel{flex-basis:100%;display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+.eigenvraag{display:grid;gap:6px}
+.eigenvraag textarea{width:100%;border:0;background:var(--vul);border-radius:10px;padding:10px 12px;resize:none;outline:none;font-size:15px;line-height:1.5;min-height:88px;color:var(--label)}
+.vraagkaart .acties{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;border-top:.5px solid var(--scheid);padding-top:12px;margin-top:16px}
+.vraagkaart .acties .platknop{font-size:14px}
+.vraagkaart .knop{height:40px;padding:0 18px;font-size:15px}
+body:not(.echt) .alleen-echt{display:none!important}
+
+.uitkomst{margin-top:18px;max-width:720px;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px 20px;animation:in .35s var(--veer) both}
+.uitkomst-kop{display:grid;gap:2px;padding-bottom:14px;margin-bottom:14px;border-bottom:.5px solid var(--scheid)}
+.uitkomst-kop span{font-size:13px;font-weight:600;color:var(--label2)}
+.uitkomst-kop b{font-size:30px;font-weight:700;letter-spacing:-.022em;line-height:1.15;color:var(--label)}
+.uitkomst-tekst p+p,.uitkomst-tekst p+.opsom,.uitkomst-tekst .opsom+p{margin-top:8px}
+.uitkomst-tekst .bron{font-size:13px;color:var(--label2)}
+.uitkomst-tekst a{color:var(--tint)}
+.uitkomst-voet{font-size:13px;color:var(--label2);margin-top:14px}
+.uitkomst.mislukt .uitkomst-voet{display:none}
+.bezig-tekst{display:flex;align-items:center;gap:10px;color:var(--label2)}
+.draaier{width:16px;height:16px;border-radius:50%;border:2px solid var(--vul);border-top-color:var(--tint);animation:draai 0.9s linear infinite;flex:none}
+@keyframes draai{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.draaier{animation-duration:2.4s}}
+
+details.hoe{margin-top:22px}
+details.hoe>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:var(--tint);padding:4px 0}
+details.hoe>summary::-webkit-details-marker{display:none}
+details.hoe>summary::before{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(-45deg);transition:transform .2s var(--veer);margin-right:2px}
+details.hoe[open]>summary::before{transform:rotate(45deg)}
+details.hoe .tijdlijn{margin-top:12px}
+body:not(.techniek) .proef{grid-template-columns:minmax(0,1fr)}
+
+.deelkop{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:40px 0 4px;scroll-margin-top:80px}
+.deeluitleg{font-size:14.5px;color:var(--label2);margin:0 0 14px;max-width:62ch}
+@media (max-width:860px){.uitslagkop{flex-wrap:wrap}.uitslagkop .tekst{min-width:180px}.uitslagkop .knop{width:100%}.uitkomst-kop b{font-size:25px}.vraagkaart .acties{flex-direction:column-reverse;align-items:stretch}.vraagkaart .knop{width:100%}}
+
+/* =========================================================
+   Nieuwe agent maken
+   ========================================================= */
+.maakstappen{list-style:none;margin:4px 0 20px;padding:0;display:flex;gap:8px;flex-wrap:wrap;counter-reset:ms}
+.maakstappen li{counter-increment:ms;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--label2);padding-right:10px}
+.maakstappen li::before{content:counter(ms);width:22px;height:22px;border-radius:50%;background:var(--vul);color:var(--label2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.maakstappen li+li{padding-left:22px;position:relative}
+.maakstappen li+li::after{content:"";position:absolute;left:0;top:50%;width:14px;border-top:1px solid var(--scheid)}
+.maakstappen li.aan{color:var(--label);font-weight:600}
+.maakstappen li.aan::before{background:var(--tint);color:var(--op-tint)}
+.maakstappen li.klaar::before{content:"✓";background:var(--groen-vul);color:#fff}
+.maakkaart{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px 20px;max-width:760px;margin-top:16px;animation:in .35s var(--veer) both}
+.mk-kop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mk-kop b{font-size:17px;font-weight:600;letter-spacing:-.014em}
+.mk-nr{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--op-tint);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.mk-veld{width:100%;border:0;background:var(--vul);border-radius:10px;padding:10px 12px;resize:none;outline:none;font-size:15.5px;line-height:1.5;min-height:80px;color:var(--label)}
+.maakkaart .acties,.oordeel .acties{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.maakkaart>form>.acties,#mkVragenForm>.acties{border-top:.5px solid var(--scheid);padding-top:12px}
+.mk-begrip{font-family:var(--serif);font-size:17px;line-height:1.5;margin-bottom:14px}
+.mk-vraag{border:0;margin:0 0 16px;padding:0;min-width:0}
+.mk-vraag legend{font-size:15px;font-weight:600;padding:0 4px 8px;letter-spacing:-.01em}
+.mk-vraag .groep{box-shadow:0 0 0 .5px var(--scheid);background:var(--bg)}
+.rij.keus{cursor:pointer;min-height:42px;padding-top:8px;padding-bottom:8px}
+.rij.keus input[type=radio],.rij.keus input[type=checkbox]{width:18px;height:18px;accent-color:var(--tint);margin:0;flex:none}
+.rij.keus.anders .tekst{flex:none;width:62px}
+.rij.keus.anders input{flex:1;min-width:0;border:0;background:var(--vul);border-radius:8px;padding:6px 10px;font-size:14.5px;color:var(--label)}
+
+.werkkaart{border-radius:12px;box-shadow:0 0 0 .5px var(--scheid);background:var(--bg);overflow:hidden}
+#ovWerkkaart .werkkaart{background:var(--vlak);box-shadow:var(--schaduw);margin-bottom:16px}
+.wk-kop{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:.5px solid var(--scheid)}
+.wk-kop .ikoon{width:36px;height:36px;border-radius:9px}
+.wk-kop b{display:block;font-size:17px;font-weight:600;letter-spacing:-.014em}
+.wk-kop div>span{display:block;font-size:14px;color:var(--label2);margin-top:1px}
+#ovWerkkaart .wk-kop{display:none}
+.wk-rijen{margin:0}
+.wk-rijen>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 16px}
+.wk-rijen>div+div{border-top:.5px solid var(--scheid)}
+.wk-rijen dt{font-size:13.5px;font-weight:600;color:var(--label2)}
+.wk-rijen dd{margin:0;font-size:15px}
+.wk-rijen ol{margin:0;padding-left:18px}
+.wk-rijen li+li{margin-top:2px}
+.wk-let{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--label2);padding:10px 16px;border-top:.5px solid var(--scheid)}
+.mk-begrip+.wk-let{border:0;padding:0 0 14px}
+.wk-let svg.ic{width:16px;height:16px;margin-top:2px;color:var(--oranje)}
+.wk-let b{color:var(--label);font-weight:600}
+
+.oordeel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:.5px solid var(--scheid)}
+.oordeel>span{font-weight:600;font-size:15px}
+.oordeel-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+.oordeel.open,.oordeel:has(.oordeel-ok),.oordeel:has(.bezig-tekst),.oordeel:has(.tl-fout){display:block}
+.oordeel-ok{font-size:15px}
+.verbeter label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.verbeter textarea{width:100%;border:0;background:var(--vul);border-radius:10px;padding:10px 12px;resize:none;outline:none;font-size:15px;line-height:1.5;min-height:64px;color:var(--label)}
+.rij.cz .tekst{white-space:normal}
+@media (max-width:860px){.wk-rijen>div{grid-template-columns:minmax(0,1fr);gap:2px}.maakkaart{padding:16px}}
+.vraagkaart .acties .knop{margin-left:auto}
+
+@media (max-width:860px){.maakstappen{gap:4px 12px}.maakstappen li+li{padding-left:0}.maakstappen li+li::after{display:none}}
+
+/* Afgeronde stappen ingeklapt */
+.mk-wijzig{margin-left:auto;font-size:14px}
+.maakkaart:not(.dicht) .mk-wijzig,.maakkaart:not(.dicht) .mk-samen{display:none}
+.maakkaart.dicht{padding-bottom:16px}
+.maakkaart.dicht .mk-kop{margin-bottom:6px}
+.maakkaart.dicht>textarea,.maakkaart.dicht>.acties,.maakkaart.dicht #mkVragenInh{display:none}
+.mk-samen{color:var(--label2);font-size:14.5px;line-height:1.5;padding-left:34px;white-space:pre-line}
+.mk-samen dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.mk-samen dt{color:var(--label2)}
+.mk-samen dd{margin:0 0 6px;color:var(--label)}
+.mk-samen dd:last-child{margin-bottom:0}
+@media (max-width:860px){.mk-samen{padding-left:0}}
