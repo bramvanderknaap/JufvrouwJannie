@@ -32,24 +32,28 @@
   <header class="balk" id="balk">
     <span class="balk-titel" id="balkTitel"></span>
     <form class="vraagveld" id="vraagForm" role="search"><i data-ic="ballon"></i><input id="vraagInput" placeholder="Hulp nodig? Vraag de assistent" aria-label="Vraag de assistent" autocomplete="off"></form>
-    <a class="knop" href="#proefdraaien" id="balkProef" aria-label="Proefdraaien"><i data-ic="play"></i><span class="lbl">Proefdraaien</span></a>
+    <a class="knop" href="#vragen" id="balkProef" aria-label="Vraag stellen"><i data-ic="play"></i><span class="lbl">Vraag stellen</span></a>
   </header>
   <main class="inhoud" id="inhoud">
 
 <!-- ================= START ================= -->
 <section data-view="start" hidden>
   <h1 class="grote-titel" data-titel>Mijn agents</h1>
-  <p class="ondertitel">Een agent voert een taak zelf in stappen uit. Jij schrijft de instructie, kiest het gereedschap en controleert het werk.</p>
+  <p class="ondertitel">Een agent is een digitale junior die een taak zelf in stappen uitvoert: hij zoekt de wet op, rekent en geeft het antwoord met bronnen.</p>
 
   <div class="welkom" id="welkom">
     <div class="welkom-kop"><b>Zo werkt De Junior</b><button class="platknop" id="welkomWeg" type="button">Verbergen</button></div>
     <ol>
-      <li><span class="nr">1</span><div><b>Beschrijf de taak</b><p>Beschrijf hieronder kort wat je agent moet doen. Je krijgt meteen een eerste opzet.</p></div></li>
-      <li><span class="nr">2</span><div><b>Pas aan en test</b><p>Loop de stappen in de zijbalk door en pas aan waar nodig. Test hem met zaken waarvan je het antwoord al weet.</p></div></li>
-      <li><span class="nr">3</span><div><b>Deel hem</b><p>Publiceer hem in de Bibliotheek. Andere advocaten kunnen hem waarderen en overnemen.</p></div></li>
+      <li><span class="nr">1</span><div><b>Kies een agent</b><p>Bijvoorbeeld de Termijnbewaker, hieronder of links in de zijbalk.</p></div></li>
+      <li><span class="nr">2</span><div><b>Stel je vraag</b><p>Hij zoekt de wet op, rekent en zet het antwoord met bronnen voor je klaar.</p></div></li>
+      <li><span class="nr">3</span><div><b>Controleer het antwoord</b><p>Je ziet elke stap die hij zette. Jij beslist wat ermee gebeurt; hij verstuurt nooit iets.</p></div></li>
     </ol>
   </div>
 
+  <h2 class="sectie">Je agents</h2>
+  <div class="tegels" id="tegels"></div>
+
+  <h2 class="sectie">Zelf een agent maken</h2>
   <form class="zoekgroot" id="startForm">
     <textarea id="startVraag" rows="2" placeholder="Beschrijf kort wat je nieuwe agent moet doen" aria-label="Beschrijf kort wat je nieuwe agent moet doen"></textarea>
     <button class="knop groot" type="submit">Maak een opzet</button>
@@ -61,8 +65,6 @@
     <button type="button" data-vul="Zoek elke week nieuwe uitspraken over mijn onderwerpen en zet een overzicht klaar.">Nieuwe uitspraken bijhouden</button>
   </div>
   <p class="groep-voet start-tip">Een agent loont bij werk dat hij zelf moet opzoeken, uitrekenen of bijhouden. Een tekst samenvatten of een brief schrijven kan elk taalmodel ook zonder agent.</p>
-  <h2 class="sectie">Je agents</h2>
-  <div class="tegels" id="tegels"></div>
   <div class="groep-kop">Populair in de Bibliotheek</div>
   <div class="groep met-ic" id="startBieb"></div>
   <p class="groep-voet"><a href="#bibliotheek">Bekijk alle gedeelde agents</a>. Vind je er een die past, neem hem dan over en pas hem aan.</p>
@@ -76,24 +78,24 @@
   <form class="naamform" id="naamForm" hidden><input id="naamInput" aria-label="Nieuwe naam" autocomplete="off"><button class="knop klein" type="submit">Bewaar</button><button class="platknop" type="button" id="naamAnnuleer">Annuleer</button></form>
   <div class="voorstel" id="ovVoorstel"><i data-ic="lamp"></i><div><p><b>Proefzaak 4 gaat mis.</b> De agent telt Eerste Kerstdag als gewone werkdag.</p><div class="acties"><a class="knop klein" href="#proefzaken">Bekijk de proefzaken</a></div></div></div>
   <div class="groep kerncijfers">
-    <div><span>Proefzaken</span><b id="ovProef">3 van 4</b><a href="#proefzaken" id="ovProefLink">juist</a></div>
+    <div><span>Proefzaken goed</span><b id="ovProef">3 van 4</b><a href="#proefzaken" id="ovProefLink">juist</a></div>
     <div><span>Versie</span><b id="ovVersie">3</b><span id="ovGewijzigd">gewijzigd op 26 november</span></div>
     <div><span>Bibliotheek</span><b id="ovLikes">–</b><a href="#delen" id="ovLikesLink">nog niet gedeeld</a></div>
   </div>
-  <div class="groep-kop">Zo is hij samengesteld <button class="infoknop" data-info="agent" aria-label="Uitleg"><i data-ic="info"></i></button></div>
+  <div class="groep-kop">Aanpassen <button class="infoknop" data-info="agent" aria-label="Uitleg"><i data-ic="info"></i></button></div>
   <div class="groep met-ic">
-    <a class="rij" href="#instructie"><span class="ikoon i-grijs"><i data-ic="doc"></i></span><span class="tekst">Instructie<small>Rol, taak, werkwijze, grenzen en antwoord</small></span><span class="waarde" id="ovInstr"></span><i data-ic="chev" class="chev"></i></a>
-    <a class="rij" href="#gereedschap"><span class="ikoon i-blauw"><i data-ic="sleutel"></i></span><span class="tekst">Gereedschap<small id="ovToolsSub"></small></span><span class="waarde" id="ovTools"></span><i data-ic="chev" class="chev"></i></a>
-    <a class="rij" href="#stukken"><span class="ikoon i-teal"><i data-ic="map"></i></span><span class="tekst">Stukken en geheugen<small id="ovStukSub"></small></span><span class="waarde" id="ovStuk"></span><i data-ic="chev" class="chev"></i></a>
-    <a class="rij" href="#regels"><span class="ikoon i-oranje"><i data-ic="schild"></i></span><span class="tekst">Regels<small>Versturen doet hij nooit</small></span><span class="waarde" id="ovRegels"></span><i data-ic="chev" class="chev"></i></a>
-    <a class="rij" href="#regels"><span class="ikoon i-paars"><i data-ic="brein"></i></span><span class="tekst">Taalmodel<small id="ovModelSub"></small></span><span class="waarde" id="ovModel"></span><i data-ic="chev" class="chev"></i></a>
+    <a class="rij" href="#instructie"><span class="ikoon i-grijs"><i data-ic="doc"></i></span><span class="tekst">Wat moet hij doen<small>Rol, taak, werkwijze, grenzen en antwoord</small></span><span class="waarde" id="ovInstr"></span><i data-ic="chev" class="chev"></i></a>
+    <a class="rij" href="#mag"><span class="ikoon i-blauw"><i data-ic="sleutel"></i></span><span class="tekst">Wat mag hij opzoeken<small id="ovToolsSub"></small></span><span class="waarde" id="ovTools"></span><i data-ic="chev" class="chev"></i></a>
+    <a class="rij" href="#mag-stukken"><span class="ikoon i-teal"><i data-ic="map"></i></span><span class="tekst">Welke stukken hij leest<small id="ovStukSub"></small></span><span class="waarde" id="ovStuk"></span><i data-ic="chev" class="chev"></i></a>
+    <a class="rij" href="#mag-regels"><span class="ikoon i-oranje"><i data-ic="schild"></i></span><span class="tekst">Wanneer hij op je wacht<small>Versturen doet hij nooit</small></span><span class="waarde" id="ovRegels"></span><i data-ic="chev" class="chev"></i></a>
+    <a class="rij" href="#mag-regels"><span class="ikoon i-paars"><i data-ic="brein"></i></span><span class="tekst">Wie het denkwerk doet<small id="ovModelSub"></small></span><span class="waarde" id="ovModel"></span><i data-ic="chev" class="chev"></i></a>
     <a class="rij" href="#delen"><span class="ikoon i-groen"><i data-ic="wereld"></i></span><span class="tekst">Delen<small id="ovDelenSub">Nog niet in de Bibliotheek</small></span><span class="waarde" id="ovDelen"></span><i data-ic="chev" class="chev"></i></a>
   </div>
 </section>
 
 <!-- ================= INSTRUCTIE ================= -->
 <section data-view="instructie" hidden>
-  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Instructie <button class="infoknop" data-info="instructie" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Deze tekst krijgt de agent bij elke taak mee. Klik in de tekst om hem te wijzigen.</p></div></div>
+  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Wat moet hij doen <button class="infoknop" data-info="instructie" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">De instructie die de agent bij elke vraag meekrijgt, in gewone zinnen. Klik in de tekst om iets te wijzigen.</p></div></div>
   <div class="voorstel" id="opzetBanner" hidden><i data-ic="lamp"></i><div><p><b>Dit is een eerste opzet.</b> De assistent maakte hem op basis van je beschrijving. Lees hem door en verander wat niet klopt: klik gewoon in de tekst. Onderaan ga je verder naar de volgende stap.</p><div class="acties"><button class="platknop" type="button" id="opzetWeg">Begrepen</button></div></div></div>
   <div class="pagina" id="instructieTekst"></div>
   <div class="voorstel" id="voorstel44"><i data-ic="lamp"></i><div><p><b>Voorstel van de assistent.</b> Voeg bij Grenzen toe: <ins>Je geeft geen oordeel over de kans van slagen van het hoger beroep.</ins></p>
@@ -102,8 +104,10 @@
 </section>
 
 <!-- ================= GEREEDSCHAP ================= -->
-<section data-view="gereedschap" hidden>
-  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Gereedschap <button class="infoknop" data-info="gereedschap" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Wat de agent kan doen buiten zijn eigen kennis. Zet aan wat hij mag gebruiken.</p></div></div>
+<section data-view="mag" hidden>
+  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Wat mag hij</h1><p class="ondertitel">Wat de agent mag opzoeken en uitrekenen, welke stukken hij mag lezen en wanneer hij op jouw paraaf wacht.</p></div></div>
+  <h2 class="deelkop" id="mag-gereedschap">Opzoeken en rekenen <button class="infoknop" data-info="gereedschap" aria-label="Uitleg"><i data-ic="info"></i></button></h2>
+  <p class="deeluitleg">Zelf weet de agent geen actuele wetteksten en kan hij niet betrouwbaar rekenen. Zet aan wat hij mag gebruiken.</p>
   <div class="groep met-ic" id="middelen"></div>
   <p class="groep-voet">Bij "na je paraaf" wacht de agent tot jij akkoord geeft. Versturen kan geen enkel gereedschap.</p>
   <div class="voorstel" id="voorstelUitspr"><i data-ic="lamp"></i><div><p><b>Voorstel van de assistent.</b> Zet uitspraak ophalen aan, zodat hij elke uitspraak die hij noemt eerst opzoekt op rechtspraak.nl.</p>
@@ -113,11 +117,9 @@
     <div class="rij"><span class="ikoon i-grijs"><i data-ic="map"></i></span><span class="tekst">Zoeken in je documentsysteem<small>De dossiers van je kantoor</small></span></div>
     <div class="rij"><span class="ikoon i-grijs"><i data-ic="kalender"></i></span><span class="tekst">Agenda raadplegen<small>Welke termijnen er al in staan</small></span></div>
   </div>
-</section>
 
-<!-- ================= STUKKEN ================= -->
-<section data-view="stukken" hidden>
-  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Stukken en geheugen <button class="infoknop" data-info="stukken" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Wat de agent mag raadplegen, en of hij iets onthoudt voor een volgende keer.</p></div></div>
+  <h2 class="deelkop" id="mag-stukken">Stukken en geheugen <button class="infoknop" data-info="stukken" aria-label="Uitleg"><i data-ic="info"></i></button></h2>
+  <p class="deeluitleg">Wat de agent mag raadplegen, en of hij iets onthoudt voor een volgende keer.</p>
   <div class="groep-kop">Stukken</div>
   <div class="groep met-ic" id="stukken">
     <div class="rij"><span class="ikoon i-rood"><i data-ic="doc"></i></span><span class="tekst">Landelijk procesreglement civiele dagvaardingszaken rechtbanken<small>pdf, 2e versie, 1 juli 2026</small></span><select class="kies" aria-label="Gebruik"><option>Als het nodig is</option><option>Bij elke taak</option></select></div>
@@ -130,11 +132,9 @@
   <p class="groep-voet" id="geheugenUitleg">Uit: hij begint elke taak blanco. Aan: hij bewaart korte aantekeningen, die je altijd kunt inzien en wissen.</p>
   <div class="groep-kop">Waar blijven je stukken?</div>
   <div class="groep"><div class="rij"><span class="tekst" id="privacy" style="font-size:14px"></span></div></div>
-</section>
 
-<!-- ================= REGELS ================= -->
-<section data-view="regels" hidden>
-  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Regels <button class="infoknop" data-info="regels" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Wat de agent zelf mag, en waar hij op jouw paraaf wacht.</p></div></div>
+  <h2 class="deelkop" id="mag-regels">Wanneer hij op je wacht <button class="infoknop" data-info="regels" aria-label="Uitleg"><i data-ic="info"></i></button></h2>
+  <p class="deeluitleg">Wat de agent zelf mag, en waar hij op jouw paraaf wacht.</p>
   <div class="groep-kop">Toestemming</div>
   <div class="groep">
     <div class="rij"><span class="tekst">Opzoeken en rekenen<small>Wetsartikelen ophalen, termijnen berekenen</small></span><div class="seg" data-groep="zoek"><button aria-pressed="true">Zelf</button><button aria-pressed="false">Na paraaf</button></div></div>
@@ -148,7 +148,7 @@
     <div class="rij"><span class="tekst">Bij twijfel stoppen en het jou vragen</span><input type="checkbox" class="schakel" checked aria-label="Bij twijfel stoppen"></div>
   </div>
   <p class="groep-voet">Voor deze taak heeft hij er meestal drie of vier nodig.</p>
-  <div class="groep-kop">Taalmodel</div>
+  <div class="groep-kop">Wie het denkwerk doet</div>
   <div class="groep" id="modelLijst">
     <button class="rij" data-model="online"><span class="tekst">Claude Opus 5.5<small>Online. Het sterkst in redeneren; tekst gaat via internet naar Anthropic.</small></span><i data-ic="vinkje" class="modelvink" style="color:var(--tint)"></i></button>
     <button class="rij" data-model="lokaal"><span class="tekst">EuroLLM 9B<small>Op je eigen laptop via LM Studio. Niets verlaat je computer, maar hij is minder sterk.</small></span><i data-ic="vinkje" class="modelvink" style="color:var(--tint)"></i></button>
@@ -158,7 +158,7 @@
 
 <!-- ================= PROEFZAKEN ================= -->
 <section data-view="proefzaken" hidden>
-  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Proefzaken <button class="infoknop" data-info="proefzaken" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Zaken waarvan je het goede antwoord al weet. Draai ze opnieuw na elke wijziging.</p></div></div>
+  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Klopt het? <button class="infoknop" data-info="proefzaken" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Proefzaken zijn zaken waarvan je het goede antwoord al weet. De agent krijgt ze voorgelegd, en jij ziet of hij hetzelfde antwoord geeft. Draai ze opnieuw na elke wijziging.</p></div></div>
   <div class="modus alleen-termijn" data-modus></div>
   <div class="alleen-termijn">
   <div class="groep"><div class="uitslagkop">
@@ -174,21 +174,30 @@
   <div class="niet-termijn leegvak"><b>Nog geen proefzaken</b><p>Een proefzaak is een zaak waarvan je het goede antwoord al weet. Je legt hem aan je agent voor en kijkt of hij hetzelfde antwoord geeft. In deze preview werken proefzaken alleen bij de Termijnbewaker.</p></div>
 </section>
 
+<!-- ================= VRAGEN ================= -->
 <!-- ================= PROEFDRAAIEN ================= -->
-<section data-view="proefdraaien" hidden>
-  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Proefdraaien <button class="infoknop" data-info="proefdraaien" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Geef de agent een taak en volg wat hij doet.</p></div></div>
+<section data-view="vragen" hidden>
+  <div class="kopregel"><div><h1 class="grote-titel" data-titel id="vrTitel">Vraag stellen</h1><p class="ondertitel" id="vrSub">Vul de datum van het vonnis in. Je krijgt de laatste dag om hoger beroep in te stellen, met de wetsartikelen erbij.</p></div></div>
   <div class="modus alleen-termijn" data-modus></div>
   <form class="codevak" id="codeVak" hidden><div class="tekst"><b>Toegangscode</b><small>De echte agent kost tegoed bij Anthropic. Daarom vraagt De Junior eenmalig om de code van je kantoor.</small></div>
     <input type="password" id="codeInput" autocomplete="current-password" aria-label="Toegangscode" required><button class="knop klein" type="submit">Ga verder</button></form>
-  <div class="niet-termijn leegvak"><b>Proefdraaien kan hier nog niet</b><p>In deze preview kan alleen de Termijnbewaker echt een taak uitvoeren. In de echte versie geef je hier elke agent een taak en zie je elke stap die hij zet.</p></div>
-  <div class="proef alleen-termijn">
-    <div style="min-width:0">
-      <div class="taakvak">
-        <textarea id="taak" aria-label="Taak voor de agent">Het vonnis in de zaak Bakker / Wonen B.V. (rechtbank, handelszaak) is gewezen op 2 oktober 2026. Tot wanneer kan mijn cliënt hoger beroep instellen? Zet ook een korte e-mail aan de cliënt klaar.</textarea>
-        <div class="acties"><span class="l2 klein">Verzonnen zaak</span><button class="knop" id="startKnop"><i data-ic="play"></i>Start</button></div>
+  <div class="niet-termijn leegvak"><b>Vragen stellen kan hier nog niet</b><p>Op dit moment werkt alleen de Termijnbewaker echt. Bij de andere agents kun je de instructie en de proefzaken al wel voorbereiden.</p></div>
+  <div class="alleen-termijn">
+    <form class="vraagkaart" id="vraagKaart">
+      <div class="velden" id="vrVelden">
+        <label class="veld"><span>Datum van het vonnis</span><input type="date" id="vrDatum" value="2026-10-02" required></label>
+        <div class="veld alleen-echt"><span>Soort procedure</span><div class="seg" id="vrSoort" role="group" aria-label="Soort procedure"><button type="button" aria-pressed="true" data-soort="gewoon">Gewone procedure</button><button type="button" aria-pressed="false" data-soort="kg">Kort geding</button></div></div>
+        <label class="vinkregel"><input type="checkbox" id="vrMail" class="vinkvak"><span>Zet ook een e-mail aan de cliënt klaar</span></label>
       </div>
+      <div class="eigenvraag" id="vrEigen" hidden><span>Je vraag</span><textarea id="taak" aria-label="Taak voor de agent">Het vonnis in de zaak Bakker / Wonen B.V. (rechtbank, handelszaak) is gewezen op 2 oktober 2026. Tot wanneer kan mijn cliënt hoger beroep instellen? Zet ook een korte e-mail aan de cliënt klaar.</textarea></div>
+      <div class="acties"><button type="button" class="platknop" id="vrWissel">Liever zelf je vraag typen</button><button class="knop" id="startKnop" type="submit"><i data-ic="play"></i><span id="startLbl">Vraag het de Termijnbewaker</span></button></div>
+    </form>
+    <div id="uitkomst" class="uitkomst" hidden aria-live="polite"></div>
+    <details class="hoe" id="hoeKwam" hidden open><summary id="hoeSam">Zo kwam hij erop</summary>
+  <div class="proef">
+    <div style="min-width:0">
       <ol class="tijdlijn" id="tijdlijn"></ol>
-      <div class="leeg" id="leeg">Druk op Start. Hier verschijnt elke stap die de agent zet.</div>
+      <div class="leeg" id="leeg" hidden></div>
 
       <div class="motor tech" id="motor">
         <div class="motor-kop"><h2>Onder de motorkap</h2>
@@ -197,7 +206,7 @@
         <p class="motor-voet" id="bijlageUitleg"></p>
       </div>
     </div>
-    <aside class="statuskaart" aria-live="polite">
+    <aside class="statuskaart tech" aria-live="polite">
       <svg class="lusring" viewBox="0 0 160 160" aria-hidden="true">
         <path id="arcDenk"/><path id="arcDoe"/><path id="arcKijk"/>
         <text x="80" y="76" style="font-size:12px;fill:var(--label2)">ronde</text>
@@ -207,6 +216,8 @@
       <p class="faseuitleg" id="faseUitleg">Nog niet begonnen.</p>
       <dl><dt>Ronde</dt><dd id="cRonde">0 van 8</dd><dt>Tijd</dt><dd id="cTijd">0,0 s</dd><dt>Parafen</dt><dd id="cParaaf">0</dd></dl>
     </aside>
+  </div>
+</details>
   </div>
 </section>
 
@@ -236,10 +247,10 @@
 
 <!-- ================= REGISTER ================= -->
 <section data-view="register" hidden>
-  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Register <button class="infoknop" data-info="register" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Elke taak met alle stappen, zodat je achteraf kunt nagaan waarop een antwoord berust.</p></div></div>
+  <div class="kopregel"><div><h1 class="grote-titel" data-titel>Geschiedenis <button class="infoknop" data-info="register" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Elke taak met alle stappen, zodat je achteraf kunt nagaan waarop een antwoord berust.</p></div></div>
   <div class="alleen-termijn"><div class="groep register" id="register"></div>
   <p class="groep-voet" id="registerVoet">Voorbeeldgegevens. In de preview wordt niets bewaard.</p></div>
-  <div class="niet-termijn leegvak"><b>Nog geen taken</b><p>Zodra je agent een taak uitvoert, staat hier wat hij deed, stap voor stap.</p></div>
+  <div class="niet-termijn leegvak"><b>Nog geen vragen</b><p>Zodra je agent een vraag beantwoordt, staat hier wat hij deed, stap voor stap.</p></div>
 </section>
 
 <!-- ================= BIBLIOTHEEK ================= -->

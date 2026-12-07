@@ -263,7 +263,8 @@ addEventListener("scroll",()=>{if(popBron&&!popBron.closest("#vraagForm"))sluitP
 const VRAGEN={
   start:["Hoe begin ik?","Welke agent past bij mijn praktijk?"],overzicht:["Wat moet ik nu doen?","Wat kan er beter aan deze agent?"],instructie:["Hoe schrijf ik een goede instructie?","Waarom werkt een werkwijze in stappen?"],
   gereedschap:["Waarom vraagt e-mail om mijn paraaf?"],stukken:["Welke stukken heeft hij nodig?"],regels:["Wanneer kies ik het lokale model?"],
-  proefzaken:["Hoeveel proefzaken heb ik nodig?"],proefdraaien:["Waarom stopt de agent vanzelf?","Wat gebeurt er als ik niet parafeer?"],register:["Wat doe ik met een fout antwoord?"],uitleg:["Leg een ronde uit met een voorbeeld"],
+  mag:["Waarom vraagt e-mail om mijn paraaf?","Welke stukken heeft hij nodig?","Wanneer kies ik het lokale model?"],
+  proefzaken:["Hoeveel proefzaken heb ik nodig?"],vragen:["Waarom stopt de agent vanzelf?","Wat gebeurt er als ik niet parafeer?"],register:["Wat doe ik met een fout antwoord?"],uitleg:["Leg een ronde uit met een voorbeeld"],
   delen:["Wat zien anderen van mijn agent?","Kan ik een publicatie terugdraaien?"],bibliotheek:["Hoe kies ik een goede agent?","Wat betekent overnemen?"],gedeeld:["Wat gebeurt er als ik hem overneem?"]};
 const ANTW={
   "Hoe begin ik?":"Beschrijf in het grote veld kort wat je agent moet doen en druk op Maak een opzet. Je krijgt een eerste instructie die je kunt aanpassen. Daarna loop je de stappen in de zijbalk van boven naar beneden door; onderaan elk scherm staat de volgende stap.",
@@ -302,33 +303,37 @@ async function beantwoord(v){
 
 /* ===== zijbalk ===== */
 const STAPPEN=[
-  ["instructie","Instructie","doc","Wat hij moet doen en hoe, in gewone zinnen."],
-  ["gereedschap","Gereedschap","sleutel","Wat hij mag opzoeken of uitrekenen."],
-  ["stukken","Stukken en geheugen","map","Welke documenten hij mag raadplegen."],
-  ["regels","Regels","schild","Wat hij zelf mag en waar hij op je wacht."],
-  ["proefzaken","Proefzaken","vink","Zaken waarvan je het goede antwoord al weet."],
-  ["proefdraaien","Proefdraaien","play","Geef hem een taak en kijk stap voor stap mee."],
-  ["delen","Delen","wereld","Publiceer hem in de Bibliotheek voor andere advocaten."]
+  ["instructie","Wat moet hij doen","doc","De instructie, in gewone zinnen."],
+  ["mag","Wat mag hij","sleutel","Opzoeken, rekenen, stukken en wanneer hij op je paraaf wacht."],
+  ["proefzaken","Klopt het","vink","Zaken waarvan je het goede antwoord al weet."]
 ];
-const AGENTVIEWS=["overzicht",...STAPPEN.map(s=>s[0]),"register"];
+const AGENTVIEWS=["overzicht","vragen",...STAPPEN.map(s=>s[0]),"delen","register"];
+// oude adressen blijven werken
+const OUD={proefdraaien:"vragen",gereedschap:"mag",stukken:"mag",regels:"mag"};
+const ANKER={"mag-stukken":"mag","mag-regels":"mag","mag-gereedschap":"mag"};
 const ALLE=["start","uitleg","bibliotheek","gedeeld",...AGENTVIEWS];
 function tekenNav(){
   $("#navAgents").innerHTML=AGENTS.map(a=>a===huidig?
-    `<a href="#overzicht" data-nav="overzicht" class="agentregel"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span>${a.publiek?`<span class="gedeeld-ic" title="Gedeeld in de Bibliotheek">${ic("wereld")}</span>`:""}</a>`+
-    STAPPEN.map(([v,n,i],k)=>`<a href="#${v}" data-nav="${v}" class="sub"><span class="snr">${k+1}</span>${n}${v==="proefzaken"&&a.termijn?'<span class="stip" id="navStip"></span>':""}</a>`).join("")+
-    `<a href="#register" data-nav="register" class="sub"><span class="snr">${ic("klok")}</span>Register</a>`
-    :`<a href="#overzicht" class="zwak" data-kies="${a.id}"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span></a>`).join("");
+    `<a href="#vragen" data-nav="vragen-kop" class="agentregel"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span>${a.publiek?`<span class="gedeeld-ic" title="Gedeeld in de Bibliotheek">${ic("wereld")}</span>`:""}</a>`+
+    `<a href="#vragen" data-nav="vragen" class="sub"><span class="snr">${ic("play")}</span>Vraag stellen</a>`+
+    `<a href="#overzicht" data-nav="overzicht" class="sub"><span class="snr">${ic("pen")}</span>Aanpassen</a>`+
+    `<div class="substappen">`+STAPPEN.map(([v,n,i],k)=>`<a href="#${v}" data-nav="${v}" class="sub sub2"><span class="snr">${k+1}</span>${n}${v==="proefzaken"&&a.termijn?'<span class="navstand" id="navStand"></span>':""}</a>`).join("")+`</div>`+
+    `<a href="#register" data-nav="register" class="sub"><span class="snr">${ic("klok")}</span>Geschiedenis</a>`+
+    `<a href="#delen" data-nav="delen" class="sub"><span class="snr">${ic("wereld")}</span>Delen</a>`
+    :`<a href="#vragen" class="zwak" data-kies="${a.id}"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span></a>`).join("");
   markeerNav();
 }
 function markeerNav(){$$(".zij a[data-nav]").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===huidigScherm?"page":"false"))}
-$("#navAgents").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,"overzicht")}});
+$("#navAgents").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,"vragen")}});
 function kies(id,scherm){huidig=AGENTS.find(a=>a.id===id)||AGENTS[0];tekenAgent();if(location.hash==="#"+scherm)route();else location.hash=scherm}
 $("#navNieuw").addEventListener("click",e=>{e.preventDefault();if(location.hash!=="#start")location.hash="start";setTimeout(()=>{$("#startVraag").focus();$("#startVraag").scrollIntoView({block:"center"})},60)});
 
 /* ===== navigatie ===== */
 let titelObs=null,gedeeldId=null;
 function route(){
-  let h=decodeURIComponent(location.hash.slice(1)),v=h;
+  let h=decodeURIComponent(location.hash.slice(1)),v=h,anker=null;
+  if(OUD[h])v=OUD[h];
+  if(ANKER[h]){v=ANKER[h];anker=h}
   if(h.startsWith("gedeeld:")){v="gedeeld";gedeeldId=h.slice(8)}
   if(!ALLE.includes(v))v="start";
   if(v==="gedeeld"&&!alleBieb().find(b=>b.id===gedeeldId))v="bibliotheek";
@@ -336,8 +341,9 @@ function route(){
   $$("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   markeerNav();
   document.body.classList.toggle("is-termijn",!!huidig.termijn);
-  $("#balkProef").hidden=!AGENTVIEWS.includes(v)||v==="proefdraaien"||!huidig.termijn;
-  $("#inhoud").classList.toggle("breed",v==="proefdraaien"&&huidig.termijn);
+  $("#balkProef").hidden=!AGENTVIEWS.includes(v)||v==="vragen"||!huidig.termijn;
+  $("#inhoud").classList.toggle("breed",v==="vragen"&&huidig.termijn&&document.body.classList.contains("techniek"));
+  if(v==="vragen")tekenVraag();
   if(v==="start"){tekenTegels();tekenStartBieb()}
   if(v==="bibliotheek")tekenBieb();
   if(v==="gedeeld")tekenGedeeld();
@@ -348,7 +354,8 @@ function route(){
   if(titelObs)titelObs.disconnect();
   if(h1&&"IntersectionObserver" in window){titelObs=new IntersectionObserver(([e])=>$("#balkTitel").classList.toggle("zicht",!e.isIntersecting),{rootMargin:"-52px 0px 0px 0px"});titelObs.observe(h1)}
   const act=$(`.zij a[data-nav="${v}"]`);if(act&&innerWidth<=860)act.scrollIntoView({inline:"center",block:"nearest"});
-  scrollTo({top:0});requestAnimationFrame(groei);
+  if(anker){requestAnimationFrame(()=>{const el=document.getElementById(anker);if(el)el.scrollIntoView({block:"start"})})}else scrollTo({top:0});
+  requestAnimationFrame(groei);
 }
 addEventListener("hashchange",route);
 addEventListener("scroll",()=>$("#balk").classList.toggle("rand",scrollY>4),{passive:true});
@@ -359,10 +366,12 @@ function volgendeStap(v){
   let boven=sec.querySelector(".stapnr");if(!boven){boven=document.createElement("p");boven.className="stapnr";sec.prepend(boven)}
   let onder=sec.querySelector(".volgende");if(!onder){onder=document.createElement("div");onder.className="volgende";sec.appendChild(onder)}
   const i=STAPPEN.findIndex(s=>s[0]===v);
-  boven.textContent=i>=0?`${huidig.naam} · stap ${i+1} van ${STAPPEN.length}`:v==="overzicht"?"Je agent":huidig.naam;
+  boven.textContent=i>=0?`${huidig.naam} aanpassen · stap ${i+1} van ${STAPPEN.length}`:v==="overzicht"?`${huidig.naam} aanpassen`:huidig.naam;
   let doel=null,kop="";
   if(v==="overzicht"){doel=STAPPEN[0];kop="Begin hier"}
   else if(i>=0&&i<STAPPEN.length-1){doel=STAPPEN[i+1];kop=`Volgende stap (${i+2} van ${STAPPEN.length})`}
+  else if(v==="proefzaken"&&huidig.termijn){doel=["vragen","Stel hem een vraag","play","Klaar met aanpassen? Probeer hem uit met een eigen zaak."];kop="Klaar"}
+  if(v==="vragen"||v==="register"){onder.hidden=true;return}
   if(doel){onder.hidden=false;onder.innerHTML=`<div class="tekst"><span>${kop}</span><b>${doel[1]}</b><small>${doel[3]}</small></div><a class="knop" href="#${doel[0]}">Verder${ic("pijl")}</a>`}
   else if(v==="delen"&&!huidig.publiek){onder.hidden=true}
   else if(v==="delen"){onder.hidden=false;onder.innerHTML=`<div class="tekst"><span>Klaar</span><b>Je agent is gebouwd en gedeeld</b><small>Bouw er nog een, of kijk wat collega's maakten.</small></div><a class="knop zacht" href="#bibliotheek">Naar de Bibliotheek</a>`}
@@ -388,9 +397,10 @@ try{if(localStorage.getItem("junior-welkom-weg")==="1")$("#welkom").hidden=true}
 $("#welkomWeg").addEventListener("click",()=>{$("#welkom").hidden=true;try{localStorage.setItem("junior-welkom-weg","1")}catch(e){}});
 function tekenTegels(){
   const tu=testUit.filter(u=>u&&u.ok).length,alles=tu===S.tests.length;
-  $("#tegels").innerHTML=AGENTS.map(a=>`<a class="tegel" href="#overzicht" data-kies="${a.id}"><span class="ikoon ${a.kleur}">${ic(a.svg)}</span><b>${esc(a.naam)}</b><p>${esc(a.kort)}</p>
-    <span class="st">${a.termijn?`<span class="bol ${alles?"groen":"oranje"}"></span>${tu} van ${S.tests.length} proefzaken juist`:a.herkomst?`<span class="bol"></span>Overgenomen uit de Bibliotheek`:`<span class="bol"></span>Concept, nog niet getest`}${a.publiek?` · <span class="gedeeld-tekst">${ic("wereld")}gedeeld</span>`:""}</span></a>`).join("")+
-    `<button type="button" class="tegel tegel-nieuw" id="tegelNieuw"><span class="ikoon">${ic("plus")}</span><b>Nieuwe agent</b><p>Beschrijf de taak hierboven, of kies een model.</p></button>`;
+  const getest=testUit.some(Boolean);
+  $("#tegels").innerHTML=AGENTS.map(a=>`<a class="tegel" href="#vragen" data-kies="${a.id}"><span class="ikoon ${a.kleur}">${ic(a.svg)}</span><b>${esc(a.naam)}</b><p>${esc(a.kort)}</p>
+    <span class="st">${a.termijn?(getest?`<span class="bol ${alles?"groen":"oranje"}"></span>${tu} van ${S.tests.length} proefzaken goed`:`<span class="bol"></span>Proefzaken nog niet gedraaid`):a.herkomst?`<span class="bol"></span>Overgenomen uit de Bibliotheek`:`<span class="bol"></span>Concept, nog niet getest`}${a.publiek?` · <span class="gedeeld-tekst">${ic("wereld")}gedeeld</span>`:""}</span></a>`).join("")+
+    `<button type="button" class="tegel tegel-nieuw" id="tegelNieuw"><span class="ikoon">${ic("plus")}</span><b>Nieuwe agent</b><p>Beschrijf hieronder wat hij moet doen, of kies een model.</p></button>`;
   $("#tegelNieuw").addEventListener("click",()=>{$("#startVraag").focus()});
   if(!$("#modellenKop")){
     const kop=document.createElement("div");kop.className="groep-kop";kop.id="modellenKop";kop.textContent="Of begin met een model";
@@ -401,12 +411,12 @@ function tekenTegels(){
     g.addEventListener("click",e=>{const b=e.target.closest("[data-model-i]");if(!b)return;const a=nieuweAgent(MODELLEN[+b.dataset.modelI]);a.nieuw=true;melding(`${a.naam} staat onder Je agents`);kies(a.id,"instructie")});
   }
 }
-$("#tegels").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,"overzicht")}});
+$("#tegels").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,a.dataset.kies==="termijn"||AGENTS.find(x=>x.id===a.dataset.kies)?.termijn?"vragen":"overzicht")}});
 $("#startVraag").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#startForm").requestSubmit()}});
 $$("[data-vul]").forEach(b=>b.addEventListener("click",()=>{$("#startVraag").value=b.dataset.vul;$("#startVraag").focus()}));
 $("#startForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("#startVraag").value.trim();if(!v){$("#startVraag").focus();melding("Beschrijf eerst kort wat je agent moet doen");return}
   const k=e.target.querySelector("button");k.disabled=true;k.textContent="Bezig…";await wacht(900);k.disabled=false;k.textContent="Maak een opzet";
-  if(/hoger beroep|appeltermijn/i.test(v)){melding("Daarvoor heb je de Termijnbewaker al");kies("termijn","overzicht");return}
+  if(/hoger beroep|appeltermijn/i.test(v)){melding("Daarvoor heb je de Termijnbewaker al");kies("termijn","vragen");return}
   const a=nieuweAgent(opzetVan(v));a.nieuw=true;$("#startVraag").value="";
   melding(`${a.naam} staat onder Je agents in de zijbalk`);kies(a.id,"instructie")});
 function tekenStartBieb(){
@@ -491,16 +501,16 @@ function stand(){
   $("#ovTools").textContent=`${aan.length} aan`;$("#ovToolsSub").textContent=aan.map(t=>t.naam).join(", ")||"Nog niets aangezet";
   const n=$$("#stukken .rij").length-1;$("#ovStuk").textContent=`${n} ${n===1?"stuk":"stukken"}`;$("#ovStukSub").textContent=$("#geheugen").checked?"Geheugen staat aan":"Geheugen staat uit";
   $("#ovRegels").textContent=`max. ${S.maxStap} stappen${na?", "+na+" na paraaf":""}`;
-  $("#ovModel").textContent=S.model==="online"?"Opus 5.5":"EuroLLM 9B";$("#ovModelSub").textContent=S.model==="online"?"Online, via Anthropic":"Lokaal, op je laptop";
+  $("#ovModel").textContent=S.model==="online"?"Claude":"EuroLLM";$("#ovModelSub").textContent=S.model==="online"?"Bij Anthropic, via internet":"Op je eigen laptop";
   const g=testUit.filter(u=>u&&u.ok).length,t=S.tests.length,alles=g===t;
   $("#ovVersie").textContent=huidig.versie;
   if(huidig.termijn){
-    const niets=ECHT&&!testUit.some(Boolean);$("#ovProef").textContent=niets?"–":`${g} van ${t}`;$("#ovProefLink").textContent=niets?"nog niet getoetst":"juist";$("#ovGewijzigd").textContent=`gewijzigd op ${S.versie>3?"30":"26"} november`;
+    const niets=ECHT&&!testUit.some(Boolean);$("#ovProef").textContent=niets?"–":`${g} van ${t}`;$("#ovProefLink").textContent=niets?"nog niet getoetst":"goed";$("#ovGewijzigd").textContent=`gewijzigd op ${S.versie>3?"30":"26"} november`;
     $("#ovVoorstel").hidden=ECHT?!testUit.some(u=>u&&!u.ok):alles;
     if(ECHT){const mis=testUit.filter(u=>u&&!u.ok).length;$("#ovVoorstel p").innerHTML=`<b>${mis} ${mis===1?"proefzaak gaat":"proefzaken gaan"} mis.</b> Bekijk wat de agent antwoordde.`}
   }else{$("#ovProef").textContent="–";$("#ovProefLink").textContent="nog geen proefzaken";$("#ovGewijzigd").textContent=huidig.herkomst?"overgenomen":"eerste opzet";$("#ovVoorstel").hidden=true}
-  const nv=$("#navStip");if(nv)nv.classList.toggle("ok",alles);
-  $("#pzUitslag").textContent=ECHT&&!testUit.some(Boolean)?"Nog niet getoetst":`${g} van ${t} juist`;
+  const nv=$("#navStand");if(nv){const getest=testUit.some(Boolean);nv.textContent=getest?`${g}/${t}`:"";nv.className="navstand"+(getest?(alles?" ok":" mis"):"");nv.title=getest?`${g} van ${t} proefzaken goed`:""}
+  $("#pzUitslag").textContent=ECHT&&!testUit.some(Boolean)?"Nog niet getoetst":`${g} van ${t} goed`;
   const omtrek=119.4;$("#ringVoor").style.strokeDashoffset=omtrek*(1-g/t);$("#ringVoor").style.stroke=alles?"var(--groen-vul)":"var(--oranje-vul)";
 }
 function tekenAgent(){tekenNav();tekenOverzicht();tekenInstructie();tekenMiddelen();zetSeg();stand()}
@@ -529,7 +539,7 @@ async function testAlles(){
   const k=$("#testKnop");k.disabled=true;k.textContent="Bezig…";testUit=[];
   for(let i=0;i<S.tests.length;i++){tekenTests(i);await wacht(380);testUit[i]=draaiTest(S.tests[i])}
   tekenTests();k.disabled=false;k.textContent="Draai alle proefzaken";$("#pzSub").textContent="Zojuist gedraaid met versie "+S.versie;stand();
-  const g=testUit.filter(u=>u.ok).length;melding(`${g} van ${S.tests.length} proefzaken juist`);
+  const g=testUit.filter(u=>u.ok).length;melding(`${g} van ${S.tests.length} proefzaken goed`);
 }
 $("#testKnop").addEventListener("click",testAlles);
 $("#nieuwTest").addEventListener("submit",e=>{e.preventDefault();const v=$("#ntVonnis").value,w=$("#ntVerwacht").value;if(!v||!w)return;
@@ -624,11 +634,48 @@ function push(m){berichten.push(m);if(bijlage==="berichten")tekenCode()}
 function nieuweRonde(){ronde++;$("#ringRonde").textContent=ronde;$("#cRonde").textContent=`${ronde} van ${S.maxStap}`;log(`ronde ${ronde}: alles naar het model`)}
 const ART339="De termijn voor het instellen van hoger beroep is drie maanden, te rekenen van de dag van de uitspraak van het vonnis dan wel de dag van de mondelinge uitspraak als bedoeld in artikel 29a.";
 
+/* ===== vraag stellen: formulier, en het antwoord bovenaan ===== */
+let vrEigen=false,vrSoort="gewoon";
+function tekenVraag(){
+  const t=!!huidig.termijn;$("#startLbl").textContent=loopt?"Bezig…":t?`Vraag het de ${huidig.naam}`:"Start";
+  $("#vrSub").textContent=t?"Vul de datum van het vonnis in. Je krijgt de laatste dag om hoger beroep in te stellen, met het wetsartikel erbij.":"Geef de agent een taak en volg wat hij doet.";
+  if(!ECHT&&vrSoort!=="gewoon"){vrSoort="gewoon";$$("#vrSoort button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.soort==="gewoon")))}
+}
+function vraagTekst(){const d=$("#vrDatum").value;
+  return `Het vonnis is gewezen op ${d?datum(d,false):"een onbekende datum"}${vrSoort==="kg"?" in kort geding":""}. Tot en met welke dag kan hoger beroep worden ingesteld?${$("#vrMail").checked?" Zet ook een korte e-mail aan de cliënt klaar.":""}`}
+function vonnisVan(taak){return vrEigen?(datumsIn(taak)[0]||null):($("#vrDatum").value||null)}
+$("#vrSoort").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vrSoort=b.dataset.soort;$$("#vrSoort button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+$("#vrWissel").addEventListener("click",()=>{vrEigen=!vrEigen;if(vrEigen)$("#taak").value=vraagTekst();
+  $("#vrEigen").hidden=!vrEigen;$("#vrVelden").hidden=vrEigen;$("#vrDatum").required=!vrEigen;
+  $("#vrWissel").textContent=vrEigen?"Terug naar het formulier":"Liever zelf je vraag typen";
+  if(vrEigen){$("#taak").classList.add("schrijf");groei();$("#taak").focus()}else $("#vrDatum").focus()});
+$("#vraagKaart").addEventListener("submit",e=>{e.preventDefault();if(loopt)return;if(!vrEigen)$("#taak").value=vraagTekst();draai()});
+function knopBezig(b){const k=$("#startKnop");k.disabled=b;k.innerHTML=(b?"":ic("play"))+`<span id="startLbl">${b?"Bezig…":"Nog een vraag"}</span>`}
+function toonBezig(){
+  const u=$("#uitkomst");u.hidden=false;u.className="uitkomst bezig";
+  u.innerHTML='<p class="bezig-tekst"><span class="draaier" aria-hidden="true"></span>Hij is bezig met je vraag. Hieronder zie je wat hij doet.</p>';
+  const h=$("#hoeKwam");h.hidden=false;h.open=true;$("#hoeSam").textContent="Wat hij doet";
+}
+function bezigZin(t){const p=$("#uitkomst .bezig-tekst");if(p)p.lastChild.textContent=t}
+function toonAntwoord({html="",tekst="",fout="",vonnis=null,laatste=null,prijs=null,acties=0,sec=null,houdOpen=false}){
+  const u=$("#uitkomst");u.hidden=false;u.className="uitkomst"+(fout&&!html?" mislukt":"");
+  const groot=huidig.termijn&&!fout?(laatste||datumsIn(tekst).find(d=>d!==vonnis)||null):null;
+  const voet=[acties?`${acties} ${acties===1?"stap":"stappen"}`:"",sec!=null?`${sec} ${+sec===1?"seconde":"seconden"}`:"",prijs!=null?`kostte ongeveer ${euroTekst(prijs)}`:""].filter(Boolean).join(", ");
+  u.innerHTML=(groot?`<div class="uitkomst-kop"><span>Laatste dag om hoger beroep in te stellen</span><b>${datum(groot)}</b></div>`:"")
+    +(fout?`<p class="tl-fout">${esc(fout)}</p>`:"")
+    +(html?`<div class="uitkomst-tekst">${html}</div>`:"")
+    +`<p class="uitkomst-voet">${voet?voet+". ":""}${/controleer/i.test(tekst+html)?"":"Controleer de termijn zelf voordat je erop vertrouwt."}</p>`;
+  $("#hoeSam").textContent=acties?`Zo kwam hij erop (${acties} ${acties===1?"stap":"stappen"})`:"Zo kwam hij erop";
+  $("#hoeKwam").open=houdOpen;
+  u.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"});
+}
+
 async function draai(){
-  if(loopt||!huidig.termijn)return;if(ECHT)return draaiEcht();loopt=true;const knop=$("#startKnop");knop.disabled=true;knop.innerHTML="Bezig…";
+  if(loopt||!huidig.termijn)return;if(ECHT)return draaiEcht();loopt=true;const knop=$("#startKnop");knopBezig(true);
   $("#tijdlijn").innerHTML="";$("#leeg").hidden=true;$$(".lusring path").forEach(p=>p.classList.toggle("af",false));ronde=0;parafen=0;$("#cParaaf").textContent="0";berichten=[];$("#logboek").innerHTML="";
-  t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);
+  t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);toonBezig();
   const taak=$("#taak").value.trim(),mail=termijnAgent().tools.find(t=>t.id==="mail"),metMail=mail.aan&&/e-?mail/i.test(taak);
+  const start=vonnisVan(taak)||"2026-10-02",startTxt=datum(start,false);
   log(`start met ${S.model==="online"?"claude-opus-5-5":"EuroLLM 9B via LM Studio (localhost)"}`);push({role:"user",content:taak});
 
   nieuweRonde();fase("denk");await wacht(600);
@@ -641,10 +688,10 @@ async function draai(){
   push({role:"user",content:[{type:"tool_result",tool_use_id:"toolu_01",content:ART339}]});await wacht(650);
 
   nieuweRonde();fase("denk");await wacht(500);
-  await denk("Drie maanden, te rekenen van 2 oktober 2026. Dat reken ik niet uit mijn hoofd uit (afspraak 3.2), maar met het rekengereedschap.");
-  const inv={startdatum:"2026-10-02",maanden:3},tu2={type:"tool_use",id:"toolu_02",name:"bereken_termijn",input:inv};
-  push({role:"assistant",content:[tu2]});await wacht(250);fase("doe");log('model vraagt bereken_termijn("2026-10-02", 3)');
-  item("tool",'<p class="tl-tekst">Rekent drie maanden vanaf 2 oktober 2026.</p>',tu2,'<span>termijn berekenen</span>');
+  await denk(`Drie maanden, te rekenen van ${startTxt}. Dat reken ik niet uit mijn hoofd uit (afspraak 3.2), maar met het rekengereedschap.`);
+  const inv={startdatum:start,maanden:3},tu2={type:"tool_use",id:"toolu_02",name:"bereken_termijn",input:inv};
+  push({role:"assistant",content:[tu2]});await wacht(250);fase("doe");log(`model vraagt bereken_termijn("${start}", 3)`);
+  item("tool",`<p class="tl-tekst">Rekent drie maanden vanaf ${startTxt}.</p>`,tu2,'<span>termijn berekenen</span>');
   await wacht(450);log("de functie berekenTermijn draait nu echt in je browser");
   const uit=S.reken(inv.startdatum,inv.maanden);log("uitkomst: "+JSON.stringify(uit));await wacht(450);fase("kijk");
   item("res",`<div class="citaat" style="font-family:var(--sans);font-size:14.5px">De termijn eindigt op ${datum(uit.einddatum)}.${uit.verlengd?` Dat is geen werkdag; de laatste dag wordt ${datum(uit.laatste_dag)}.`:""}<small>uitkomst van het rekengereedschap</small></div>`);
@@ -654,18 +701,18 @@ async function draai(){
   if(metMail){
     nieuweRonde();fase("denk");await wacht(500);
     await denk("De termijn staat vast. Er is ook om een e-mail aan de cliënt gevraagd; daarvoor gebruik ik het e-mailgereedschap.");
-    const mt={onderwerp:"Termijn hoger beroep in uw zaak tegen Wonen B.V.",tekst:`Geachte heer Bakker,\n\nTegen het vonnis van 2 oktober 2026 kunt u hoger beroep instellen tot en met ${datum(uit.laatste_dag)}. Wilt u mij uiterlijk twee weken daarvoor laten weten of u dat wilt? Dan kan ik de appeldagvaarding op tijd voorbereiden.\n\nMet vriendelijke groet`};
+    const mt={onderwerp:"Termijn hoger beroep in uw zaak tegen Wonen B.V.",tekst:`Geachte heer Bakker,\n\nTegen het vonnis van ${startTxt} kunt u hoger beroep instellen tot en met ${datum(uit.laatste_dag)}. Wilt u mij uiterlijk twee weken daarvoor laten weten of u dat wilt? Dan kan ik de appeldagvaarding op tijd voorbereiden.\n\nMet vriendelijke groet`};
     const tu3={type:"tool_use",id:"toolu_03",name:"maak_concept_email",input:mt};
     push({role:"assistant",content:[tu3]});await wacht(250);log("model vraagt maak_concept_email(…)");
     let mag=mail.zelf;
     if(!mag){
-      fase("paraaf");parafen++;$("#cParaaf").textContent=parafen;log("regel: iets klaarzetten na paraaf. wacht op jou");
+      fase("paraaf");parafen++;$("#cParaaf").textContent=parafen;log("regel: iets klaarzetten na paraaf. wacht op jou");bezigZin("Hij wacht op je paraaf. Kijk hieronder.");
       const li=item("paraaf",`<p class="tl-tekst">Hij wil dit concept in je mailprogramma klaarzetten. Hij verstuurt niets.</p>
         <div class="paraafkaart"><div class="mail"><p class="onderwerp">${esc(mt.onderwerp)}</p>${mt.tekst.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")}</div>
         <div class="acties"><button class="knop" data-p="ja">${ic("pen")}Paraferen</button><button class="knop zacht" data-p="nee">Niet nu</button><span>Regel uit Regels: iets klaarzetten na paraaf</span></div></div>`,tu3);
       const t1=performance.now();
       mag=await new Promise(res=>li.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>res(b.dataset.p==="ja"),{once:true})));
-      t0+=performance.now()-t1;const nu=new Date(),uu=String(nu.getHours()).padStart(2,"0")+":"+String(nu.getMinutes()).padStart(2,"0");
+      t0+=performance.now()-t1;bezigZin("Hij is bezig met je vraag. Hieronder zie je wat hij doet.");const nu=new Date(),uu=String(nu.getHours()).padStart(2,"0")+":"+String(nu.getMinutes()).padStart(2,"0");
       li.querySelector(".paraafkaart .acties").innerHTML=mag?`<span class="getekend" style="margin:0">Geparafeerd door jou, ${uu}</span>`:`<span style="margin:0;color:var(--label2)">Niet geparafeerd, ${uu}</span>`;
       log(mag?"paraaf gegeven":"geen paraaf");
     }
@@ -680,17 +727,17 @@ async function draai(){
   nieuweRonde();fase("denk");await wacht(500);
   await denk(uit.verlengd?"De laatste dag valt niet op een werkdag; de Algemene termijnenwet verlengt de termijn. Ik weet genoeg om te antwoorden.":"De laatste dag is een werkdag. Ik weet genoeg om te antwoorden.");
   await wacht(250);fase("klaar");$$(".lusring path").forEach(p=>{p.classList.remove("aan","wacht");p.classList.add("af")});log('stop_reason "end_turn": de rondes stoppen');
-  item("antw",`<div class="antwoordkaart"><p>Je cliënt kan uiterlijk op <b>${datum(uit.laatste_dag)}</b> hoger beroep instellen.</p>
-    <p>De termijn is drie maanden vanaf de dag van de uitspraak en eindigt op ${datum(uit.einddatum)}.${uit.verlengd?" Omdat dat geen werkdag is, schuift de laatste dag door naar de eerstvolgende werkdag.":""}${concept===true?" Het concept-e-mail aan je cliënt staat klaar.":concept===false?" Ik heb geen e-mail klaargezet, omdat je niet parafeerde.":""}</p>
-    <p class="bron">Bronnen: art. 339 lid 1 Rv${uit.verlengd?"; art. 1 lid 1 Algemene termijnenwet":""}.</p>
-    <p>Controleer deze termijn zelf voordat je erop vertrouwt.</p></div>`);
+  item("antw",'<p class="tl-tekst">Het antwoord staat bovenaan.</p>');
   push({role:"assistant",content:[{type:"text",text:"Je cliënt kan uiterlijk op "+datum(uit.laatste_dag)+" hoger beroep instellen. …"}]});
-  clearInterval(klok);$("#cTijd").textContent=tijd();knop.disabled=false;knop.innerHTML=ic("play")+"Nog een keer";loopt=false;
+  clearInterval(klok);$("#cTijd").textContent=tijd();loopt=false;knopBezig(false);
+  toonAntwoord({laatste:uit.laatste_dag,acties:concept===null?2:3,sec:((performance.now()-t0)/1000).toFixed(0),houdOpen:concept!==null,
+    html:`<p>Je cliënt kan uiterlijk op <b>${datum(uit.laatste_dag)}</b> hoger beroep instellen.</p>
+    <p>De termijn is drie maanden vanaf de dag van de uitspraak en eindigt op ${datum(uit.einddatum)}.${uit.verlengd?" Omdat dat geen werkdag is, schuift de laatste dag door naar de eerstvolgende werkdag.":""}${concept===true?" Het concept-e-mail aan je cliënt staat klaar.":concept===false?" Ik heb geen e-mail klaargezet, omdat je niet parafeerde.":""}</p>
+    <p class="bron">Bronnen: art. 339 lid 1 Rv${uit.verlengd?"; art. 1 lid 1 Algemene termijnenwet":""}.</p>`});
   S.register.unshift({datum:"Vandaag",taak:taak.length>80?taak.slice(0,78)+"…":taak,uitkomst:datum(uit.laatste_dag),opm:concept===true?"Paraaf gegeven":`${ronde} rondes`,
     stappen:["Zocht art. 339 lid 1 Rv op.",`Rekende drie maanden: ${datum(uit.laatste_dag)}.`,...(concept===null?[]:[concept?"Vroeg een paraaf voor de concept-e-mail; je parafeerde.":"Vroeg een paraaf voor de concept-e-mail; je gaf hem niet."]),"Antwoordde met bronnen."]});
   tekenRegister();
 }
-$("#startKnop").addEventListener("click",draai);
 
 /* ===== echte agent: Claude via /api/ronde, gereedschap via /api/gereedschap ===== */
 let ECHT=false;
@@ -710,7 +757,7 @@ function zetModus(){
   t.tekst="Rekent een termijn uit en schuift de laatste dag door bij een zaterdag, zondag, feestdag of Goede Vrijdag (Algemene termijnenwet).";
   testUit=[];S.register=[];$("#pzVoorstel").innerHTML="";$("#pzSub").textContent="Nog niet gedraaid met de echte agent";
   $("#registerVoet").textContent="Taken uit dit venster. Ze worden nog niet bewaard: herlaad je de pagina, dan is het register leeg.";
-  tekenMiddelen();tekenTests();tekenRegister();stand();
+  tekenMiddelen();tekenTests();tekenRegister();stand();tekenTegels();
 }
 function vraagCode(){
   const vak=$("#codeVak");vak.hidden=false;$("#codeInput").value="";$("#codeInput").focus();
@@ -773,24 +820,24 @@ function toolZin(id,inp){
   return "Gebruikt gereedschap.";
 }
 async function vraagParaafEcht(id,blok){
-  fase("paraaf");parafen++;$("#cParaaf").textContent=parafen;log("regel: na paraaf. wacht op jou");
+  fase("paraaf");parafen++;$("#cParaaf").textContent=parafen;log("regel: na paraaf. wacht op jou");bezigZin("Hij wacht op je paraaf. Kijk hieronder.");
   const inp=blok.input||{};
   const inhoud=id==="mail"?`<p class="tl-tekst">Hij wil dit concept klaarzetten. Hij verstuurt niets.</p><div class="paraafkaart"><div class="mail">${inp.aan?`<p class="l2">Aan: ${esc(inp.aan)}</p>`:""}<p class="onderwerp">${esc(inp.onderwerp||"")}</p>${String(inp.tekst||"").split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div>`
     :`<p class="tl-tekst">${toolZin(id,inp)} Dat mag pas na je paraaf.</p><div class="paraafkaart">`;
   const li=item("paraaf",inhoud+`<div class="acties"><button class="knop" data-p="ja">${ic("pen")}Paraferen</button><button class="knop zacht" data-p="nee">Niet nu</button><span>Regel uit Regels: ${id==="mail"?"iets klaarzetten":"opzoeken en rekenen"} na paraaf</span></div></div>`,blok);
   const t1=performance.now();
   const mag=await new Promise(res=>li.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>res(b.dataset.p==="ja"),{once:true})));
-  t0+=performance.now()-t1;const nu=new Date(),uu=String(nu.getHours()).padStart(2,"0")+":"+String(nu.getMinutes()).padStart(2,"0");
+  t0+=performance.now()-t1;bezigZin("Hij is bezig met je vraag. Hieronder zie je wat hij doet.");const nu=new Date(),uu=String(nu.getHours()).padStart(2,"0")+":"+String(nu.getMinutes()).padStart(2,"0");
   li.querySelector(".paraafkaart .acties").innerHTML=mag?`<span class="getekend" style="margin:0">Geparafeerd door jou, ${uu}</span>`:`<span style="margin:0;color:var(--label2)">Niet geparafeerd, ${uu}</span>`;
   log(mag?"paraaf gegeven":"geen paraaf");return mag;
 }
 
 async function draaiEcht(){
-  const agent=termijnAgent(),knop=$("#startKnop");
-  loopt=true;knop.disabled=true;knop.innerHTML="Bezig…";
+  const agent=termijnAgent();
+  loopt=true;knopBezig(true);
   $("#tijdlijn").innerHTML="";$("#leeg").hidden=true;$$(".lusring path").forEach(p=>p.classList.remove("af","aan","wacht"));ronde=0;parafen=0;$("#cParaaf").textContent="0";berichten=[];$("#logboek").innerHTML="";
-  t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);
-  const taak=$("#taak").value.trim(),tools=agent.tools.filter(t=>t.aan),ids=tools.map(t=>t.id),stappen=[],verbruik={};
+  t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);toonBezig();
+  const taak=$("#taak").value.trim(),tools=agent.tools.filter(t=>t.aan),ids=tools.map(t=>t.id),stappen=[],verbruik={};let laatsteDag=null;
   if(S.model!=="online")melding("Het lokale model draait alleen op je eigen laptop. Deze test gebruikt Claude.");
   log("start met claude-opus-5-5 (echt)");push({role:"user",content:taak});
   let klaar=false,antwoord="",foutTekst="";
@@ -822,7 +869,7 @@ async function draaiEcht(){
           resultaten.push(toolResultaat(blok,{ok:true,uitkomst:{klaargezet:true,verzonden:false}}));stappen.push(tool.zelf?"Zette een concept-e-mail klaar.":"Vroeg een paraaf voor de concept-e-mail; je parafeerde.");continue}
         fase("doe");item("tool",`<p class="tl-tekst">${toolZin(id,blok.input||{})}</p>`,blok,`<span>${TOOLKOP[id]}</span>`);
         const g=await gereedschapEcht(blok);fase("kijk");log("uitkomst: "+JSON.stringify(g.ok?g.uitkomst:g.fout).slice(0,300));
-        item("res",toonUitkomst(id,g,blok));resultaten.push(toolResultaat(blok,g));
+        item("res",toonUitkomst(id,g,blok));resultaten.push(toolResultaat(blok,g));if(id==="termijn"&&g.ok&&g.uitkomst.laatste_dag)laatsteDag=g.uitkomst.laatste_dag;
         stappen.push(id==="wet"?(g.ok&&g.uitkomst.gevonden?`Zocht art. ${g.uitkomst.artikel}${g.uitkomst.lid?" lid "+g.uitkomst.lid:""} ${g.uitkomst.wet} op.`:`Zocht een artikel op; niet gevonden.`)
           :id==="termijn"?(g.ok?`Rekende: laatste dag ${datum(g.uitkomst.laatste_dag)}.`:"Rekenen mislukte.")
           :id==="uitspraken"?(g.ok&&g.uitkomst.gevonden?`Haalde ${g.uitkomst.ecli} op.`:"Een uitspraak werd niet gevonden."):"Gebruikte gereedschap.");
@@ -833,10 +880,12 @@ async function draaiEcht(){
   }catch(e){foutTekst=e.message}
   fase("klaar");$$(".lusring path").forEach(p=>{p.classList.remove("aan","wacht");p.classList.add("af")});
   const prijs=kosten(verbruik);
-  if(antwoord)item("antw",`<div class="antwoordkaart">${opmaak(antwoord)}<p class="verbruik tech">${(verbruik.input_tokens||0)+(verbruik.cache_read_input_tokens||0)+(verbruik.cache_creation_input_tokens||0)} tokens gelezen, ${verbruik.output_tokens||0} geschreven, ongeveer ${euroTekst(prijs)} (prijzen van Anthropic voor Opus 5.5)</p></div>`);
+  if(antwoord)item("antw",'<p class="tl-tekst">Het antwoord staat bovenaan.</p>');
   if(foutTekst){const li=item("antw",`<p class="tl-fout">${esc(foutTekst)}</p>`);li.querySelector("b").textContent="Gestopt"}
   log(`klaar. verbruik: ${JSON.stringify(verbruik)}`);
-  clearInterval(klok);$("#cTijd").textContent=tijd();knop.disabled=false;knop.innerHTML=ic("play")+"Nog een keer";loopt=false;
+  clearInterval(klok);$("#cTijd").textContent=tijd();loopt=false;knopBezig(false);
+  toonAntwoord({tekst:antwoord,fout:foutTekst,vonnis:vonnisVan(taak),laatste:antwoord?laatsteDag:null,prijs:antwoord?prijs:null,acties:stappen.length,sec:((performance.now()-t0)/1000).toFixed(0),houdOpen:parafen>0,
+    html:antwoord?opmaak(antwoord)+`<p class="verbruik tech">${(verbruik.input_tokens||0)+(verbruik.cache_read_input_tokens||0)+(verbruik.cache_creation_input_tokens||0)} tokens gelezen, ${verbruik.output_tokens||0} geschreven, ongeveer ${euroTekst(prijs)} (prijzen van Anthropic voor Opus 5.5)</p>`:""});
   const d=datumsIn(antwoord)[0];
   S.register.unshift({datum:"Vandaag",taak:taak.length>80?taak.slice(0,78)+"…":taak,uitkomst:d?datum(d):(foutTekst?"geen antwoord":"zie antwoord"),opm:foutTekst?"Gestopt":parafen?"Paraaf gevraagd":`${ronde} rondes`,fout:!!foutTekst,
     stappen:[...stappen,foutTekst?foutTekst:"Antwoordde."]});
@@ -875,7 +924,7 @@ async function testAllesEcht(){
   await Promise.all([werker(),werker()]);
   k.disabled=false;k.textContent="Draai alle proefzaken";
   const g=testUit.filter(u=>u&&u.ok).length;$("#pzSub").textContent=`Zojuist gedraaid met Claude, ongeveer ${euroTekst(kost)}`;stand();
-  melding(`${g} van ${S.tests.length} proefzaken juist`);
+  melding(`${g} van ${S.tests.length} proefzaken goed`);
 }
 // de code wordt gevraagd op het scherm waar je bent
 function vraagCodeHier(){const vak=$("#codeVak");const sec=$(`[data-view="${huidigScherm}"]`);const m=sec&&sec.querySelector("[data-modus]");if(m)m.after(vak);return vraagCode()}
@@ -890,9 +939,9 @@ function tekenRegister(){
 
 /* ===== delen ===== */
 $("#dGebied").innerHTML=GEBIEDEN.map(g=>`<option>${g}</option>`).join("");
-function proefTekst(a){if(!a.termijn)return "nog geen proefzaken";const g=testUit.filter(u=>u&&u.ok).length;return `${g} van ${S.tests.length} proefzaken juist`}
+function proefTekst(a){if(!a.termijn)return "nog geen proefzaken";const g=testUit.filter(u=>u&&u.ok).length;return `${g} van ${S.tests.length} proefzaken goed`}
 function biebKaart(b,opts={}){
-  const p=b.proef?`${b.proef[0]} van ${b.proef[1]} proefzaken juist`:"nog geen proefzaken";
+  const p=b.proef?`${b.proef[0]} van ${b.proef[1]} proefzaken goed`:"nog geen proefzaken";
   const vol=b.proef&&b.proef[0]===b.proef[1];
   return `<article class="bieb-kaart${opts.voorbeeld?" voorbeeld":""}" data-bieb="${b.id}">
     <div class="bk-kop"><span class="ikoon ${b.kleur}">${ic(b.svg)}</span><div class="bk-titel"><b>${esc(b.naam)}</b><span>${esc(wie(b))}${b.eigen?' <em class="van-jou">van jou</em>':""}</span></div></div>
