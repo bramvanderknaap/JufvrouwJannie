@@ -622,9 +622,9 @@ body:not(.techniek) .proef{grid-template-columns:minmax(0,1fr)}
 .zij a[aria-current="page"]{background:rgba(255,255,255,.12)}
 @media (min-width:861px){.zij a[aria-current="page"]{box-shadow:inset 3px 0 0 var(--accent)}}
 .zij a[aria-current="page"] .snr{background:var(--accent);color:#ffffff}
-/* logo van Legal Pace linksboven; op de telefoon alleen de zon */
+/* logo van Legal Pace linksboven (raster met vijf lijnen, naam in Times New Roman); op de telefoon alleen het beeldmerk */
 .merk{display:block;padding:6px 10px 16px}
-.merk-logo{display:block;width:134.9px;height:34px;color:var(--label);overflow:hidden}
+.merk-logo{display:block;width:129.6px;height:34px;color:var(--label);overflow:hidden}
 .merk div{margin-top:14px}
 @media (max-width:860px){.merk{padding:0 8px 0 0}.merk-logo{width:26px;height:26px}}
 .merk b{font-family:var(--slab);font-weight:400;font-size:16px;letter-spacing:0}
