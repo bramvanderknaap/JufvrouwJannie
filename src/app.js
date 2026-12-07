@@ -118,7 +118,7 @@ const TERMIJN_ART=[
 ];
 const S={versie:3,reken:rekenV3,model:"online",maxStap:8,
   tests:[
-    {vonnis:"2026-09-05",verwacht:"2026-12-07",wat:"Laatste dag op een zaterdag"},
+    {vonnis:"2026-10-02",verwacht:"2027-01-04",wat:"Laatste dag op een zaterdag"},
     {vonnis:"2026-03-10",verwacht:"2026-06-10",wat:"Gewone werkdag"},
     {vonnis:"2026-07-01",verwacht:"2026-10-01",wat:"Begin van het kwartaal"},
     {vonnis:"2026-09-25",verwacht:"2026-12-28",wat:"Laatste dag op Eerste Kerstdag"}
@@ -622,7 +622,7 @@ async function denk(tekst){const li=item("denk",'<p class="tl-tekst denkt"></p>'
   if(reduce)p.textContent=tekst;else for(let i=0;i<tekst.length;i+=3){p.textContent=tekst.slice(0,i+3);await wacht(15)}p.classList.remove("typer")}
 function push(m){berichten.push(m);if(bijlage==="berichten")tekenCode()}
 function nieuweRonde(){ronde++;$("#ringRonde").textContent=ronde;$("#cRonde").textContent=`${ronde} van ${S.maxStap}`;log(`ronde ${ronde}: alles naar het model`)}
-const ART339="Indien de wet niet anders bepaalt, moet hoger beroep worden ingesteld binnen drie maanden, te rekenen van de dag van de uitspraak.";
+const ART339="De termijn voor het instellen van hoger beroep is drie maanden, te rekenen van de dag van de uitspraak van het vonnis dan wel de dag van de mondelinge uitspraak als bedoeld in artikel 29a.";
 
 async function draai(){
   if(loopt||!huidig.termijn)return;if(ECHT)return draaiEcht();loopt=true;const knop=$("#startKnop");knop.disabled=true;knop.innerHTML="Bezig…";
@@ -641,10 +641,10 @@ async function draai(){
   push({role:"user",content:[{type:"tool_result",tool_use_id:"toolu_01",content:ART339}]});await wacht(650);
 
   nieuweRonde();fase("denk");await wacht(500);
-  await denk("Drie maanden, te rekenen van 5 september 2026. Dat reken ik niet uit mijn hoofd uit (afspraak 3.2), maar met het rekengereedschap.");
-  const inv={startdatum:"2026-09-05",maanden:3},tu2={type:"tool_use",id:"toolu_02",name:"bereken_termijn",input:inv};
-  push({role:"assistant",content:[tu2]});await wacht(250);fase("doe");log('model vraagt bereken_termijn("2026-09-05", 3)');
-  item("tool",'<p class="tl-tekst">Rekent drie maanden vanaf 5 september 2026.</p>',tu2,'<span>termijn berekenen</span>');
+  await denk("Drie maanden, te rekenen van 2 oktober 2026. Dat reken ik niet uit mijn hoofd uit (afspraak 3.2), maar met het rekengereedschap.");
+  const inv={startdatum:"2026-10-02",maanden:3},tu2={type:"tool_use",id:"toolu_02",name:"bereken_termijn",input:inv};
+  push({role:"assistant",content:[tu2]});await wacht(250);fase("doe");log('model vraagt bereken_termijn("2026-10-02", 3)');
+  item("tool",'<p class="tl-tekst">Rekent drie maanden vanaf 2 oktober 2026.</p>',tu2,'<span>termijn berekenen</span>');
   await wacht(450);log("de functie berekenTermijn draait nu echt in je browser");
   const uit=S.reken(inv.startdatum,inv.maanden);log("uitkomst: "+JSON.stringify(uit));await wacht(450);fase("kijk");
   item("res",`<div class="citaat" style="font-family:var(--sans);font-size:14.5px">De termijn eindigt op ${datum(uit.einddatum)}.${uit.verlengd?` Dat is geen werkdag; de laatste dag wordt ${datum(uit.laatste_dag)}.`:""}<small>uitkomst van het rekengereedschap</small></div>`);
@@ -654,7 +654,7 @@ async function draai(){
   if(metMail){
     nieuweRonde();fase("denk");await wacht(500);
     await denk("De termijn staat vast. Er is ook om een e-mail aan de cliënt gevraagd; daarvoor gebruik ik het e-mailgereedschap.");
-    const mt={onderwerp:"Termijn hoger beroep in uw zaak tegen Wonen B.V.",tekst:`Geachte heer Bakker,\n\nTegen het vonnis van 5 september 2026 kunt u hoger beroep instellen tot en met ${datum(uit.laatste_dag)}. Wilt u mij uiterlijk twee weken daarvoor laten weten of u dat wilt? Dan kan ik de appeldagvaarding op tijd voorbereiden.\n\nMet vriendelijke groet`};
+    const mt={onderwerp:"Termijn hoger beroep in uw zaak tegen Wonen B.V.",tekst:`Geachte heer Bakker,\n\nTegen het vonnis van 2 oktober 2026 kunt u hoger beroep instellen tot en met ${datum(uit.laatste_dag)}. Wilt u mij uiterlijk twee weken daarvoor laten weten of u dat wilt? Dan kan ik de appeldagvaarding op tijd voorbereiden.\n\nMet vriendelijke groet`};
     const tu3={type:"tool_use",id:"toolu_03",name:"maak_concept_email",input:mt};
     push({role:"assistant",content:[tu3]});await wacht(250);log("model vraagt maak_concept_email(…)");
     let mag=mail.zelf;

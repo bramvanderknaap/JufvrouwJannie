@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ fout: "geen_sleutel" });
   if (!codeKlopt(req.query.code)) return res.status(401).json({ fout: "code" });
-  const vonnis = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.vonnis || "")) ? req.query.vonnis : "2026-09-05";
+  const vonnis = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.vonnis || "")) ? req.query.vonnis : "2026-10-02";
   const vandaag = new Date().toISOString().slice(0, 10);
 
   const client = new Anthropic({
