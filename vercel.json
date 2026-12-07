@@ -28,9 +28,6 @@
     },
     "api/gereedschap.js": {
       "maxDuration": 30
-    },
-    "api/proefrun.js": {
-      "maxDuration": 60
     }
   }
 }
