@@ -138,8 +138,10 @@ button.rij{width:100%;border:0;background:none;text-align:left}
 
 /* ---------- start ---------- */
 .zoekgroot{display:flex;gap:10px;align-items:center;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:8px 8px 8px 18px;margin-top:22px}
-.zoekgroot input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:17px;height:40px}
-.zoekgroot input::placeholder{color:var(--label3)}
+.zoekgroot input,.zoekgroot textarea{flex:1;min-width:0;border:0;background:none;outline:none;font-size:17px;height:40px}
+.zoekgroot textarea{height:auto;min-height:48px;resize:none;font:inherit;font-size:17px;line-height:1.4;padding:4px 0;color:inherit}
+.zoekgroot input::placeholder,.zoekgroot textarea::placeholder{color:var(--label3)}
+.start-tip{margin-top:10px}
 .voorbeelden{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .voorbeelden button{border:0;background:var(--vul2);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--label);transition:background .15s,transform .1s}
 .voorbeelden button:hover{background:var(--vul)}
@@ -317,7 +319,7 @@ body.techniek .tech{display:block!important}
   .balk{top:calc(env(safe-area-inset-top,0px) + 47px);height:52px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
   .vraagveld{width:auto;flex:1;min-width:0}
   #balkProef{padding-left:12px;padding-right:12px}#balkProef .lbl{display:none}
-  .zoekgroot{flex-direction:column;align-items:stretch;padding:6px 6px 6px 6px}.zoekgroot input{padding:0 10px}
+  .zoekgroot{flex-direction:column;align-items:stretch;padding:6px 6px 6px 6px}.zoekgroot input,.zoekgroot textarea{padding:4px 10px}
   .balk-titel{display:none}
   .inhoud{padding:12px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
   .grote-titel{font-size:30px}

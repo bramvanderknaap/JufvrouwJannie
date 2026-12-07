@@ -100,6 +100,8 @@ const TOOLS={
     schema:{name:"maak_concept_email",description:"Zet een concept-e-mail klaar. Verstuurt niets.",input_schema:{type:"object",properties:{aan:{type:"string"},onderwerp:{type:"string"},tekst:{type:"string"}},required:["onderwerp","tekst"]}}},
   uitspraken:{naam:"Uitspraken zoeken",tekst:"Zoekt in gepubliceerde uitspraken op rechtspraak.nl.",kleur:"i-teal",svg:"weegschaal",
     schema:{name:"zoek_uitspraken",description:"Zoek gepubliceerde uitspraken op rechtspraak.nl.",input_schema:{type:"object",properties:{zoekterm:{type:"string"}},required:["zoekterm"]}}},
+  reken:{naam:"Bedrag berekenen",tekst:"Rekent rente en vergoedingen exact uit, met de percentages en maxima die in die periode golden.",kleur:"i-groen",icoon:"€",
+    schema:{name:"bereken_bedrag",description:"Bereken wettelijke rente of een wettelijke vergoeding met de historische percentages en maxima.",input_schema:{type:"object",properties:{soort:{type:"string"},hoofdsom:{type:"number"},van:{type:"string",format:"date"},tot:{type:"string",format:"date"}},required:["soort"]}}},
   stuk:{naam:"Stuk uit het dossier lezen",tekst:"Leest een processtuk of productie die je meegeeft.",kleur:"i-grijs",svg:"doc",
     schema:{name:"lees_stuk",description:"Lees de tekst van een stuk dat de gebruiker meegaf.",input_schema:{type:"object",properties:{naam:{type:"string"}},required:["naam"]}}}
 };
@@ -142,24 +144,24 @@ let huidig=AGENTS[0];
 
 /* ===== modellen om mee te beginnen ===== */
 const MODELLEN=[
-  {sleutel:"dagvaarding",naam:"Dagvaardingcontrole",kort:"Verplichte onderdelen volgens art. 45 en 111 Rv",kleur:"i-teal",svg:"doc",
-    omschrijving:"Controleert een conceptdagvaarding op de wettelijke vereisten en noemt wat ontbreekt.",
-    artikelen:[ART("Rol","Je bent procesmedewerker op een advocatenkantoor."),ART("Taak","Je controleert een conceptdagvaarding op de wettelijke vereisten."),
-      ART("Werkwijze","Je leest de conceptdagvaarding helemaal door.","Je controleert of alle verplichte onderdelen erin staan (art. 45 en 111 Rv).","Je zoekt elk artikel op voordat je het noemt."),
-      ART("Grenzen","Je verandert zelf niets aan het stuk.","Weet je iets niet zeker, dan zeg je dat."),ART("Antwoord","Je geeft een lijst van wat ontbreekt, met per punt het artikel.")],
-    tools:["wet","stuk"]},
-  {sleutel:"samenvatten",naam:"Processtuk samenvatten",kort:"Stellingen van beide partijen en de producties",kleur:"i-grijs",svg:"lijst",
-    omschrijving:"Vat een processtuk samen met de stellingen van beide partijen, met paginanummers.",
-    artikelen:[ART("Rol","Je bent juridisch medewerker op een advocatenkantoor."),ART("Taak","Je vat een processtuk samen."),
-      ART("Werkwijze","Je leest het processtuk helemaal door.","Je zet de stellingen van beide partijen apart onder elkaar.","Je noemt bij elke stelling de bladzijde."),
-      ART("Grenzen","Je geeft geen eigen oordeel over de zaak.","Je verzint geen stellingen die niet in het stuk staan."),ART("Antwoord","Je begint met een samenvatting van vijf regels, daarna de stellingen per partij.")],
-    tools:["stuk"]},
-  {sleutel:"brief",naam:"Brief aan de wederpartij",kort:"Concept op basis van je aantekeningen, verstuurt nooit zelf",kleur:"i-blauw",svg:"brief",
-    omschrijving:"Schrijft een conceptbrief aan de wederpartij op basis van je aantekeningen.",
-    artikelen:[ART("Rol","Je bent juridisch medewerker op een advocatenkantoor."),ART("Taak","Je schrijft een conceptbrief aan de wederpartij op basis van de aantekeningen van de advocaat."),
-      ART("Werkwijze","Je leest eerst de aantekeningen en de stukken die je krijgt.","Je schrijft zakelijk en kort, in de u-vorm.","Je noemt alleen feiten die in de aantekeningen of stukken staan."),
-      ART("Grenzen","Je verstuurt nooit zelf iets.","Je doet geen toezeggingen namens de cliënt."),ART("Antwoord","Je levert de brief als concept, met daaronder wat je niet zeker wist.")],
-    tools:["stuk","mail"]}
+  {sleutel:"bronnen",naam:"Bronnencheck processtuk",kort:"Zoekt elk wetsartikel en elke uitspraak in een stuk op",kleur:"i-teal",svg:"doc",
+    omschrijving:"Haalt alle wetsartikelen en uitspraken uit een processtuk, zoekt ze een voor een op en meldt wat niet klopt.",
+    artikelen:[ART("Rol","Je bent procesmedewerker op een advocatenkantoor."),ART("Taak","Je controleert of de bronnen in een processtuk kloppen."),
+      ART("Werkwijze","Je maakt eerst een lijst van alle wetsartikelen en ECLI-nummers in het stuk.","Je zoekt elke bron op; je vertrouwt niet op je geheugen.","Je vergelijkt wat het stuk over de bron zegt met de tekst die je vond."),
+      ART("Grenzen","Je verandert zelf niets aan het stuk.","Vind je een bron niet, dan zeg je dat en gok je niet."),ART("Antwoord","Je geeft een lijst per bron: gevonden, niet gevonden of klopt niet, met de vindplaats.")],
+    tools:["wet","uitspraken","stuk"]},
+  {sleutel:"rente",naam:"Wettelijke rente",kort:"Per periode met het percentage dat toen gold",kleur:"i-groen",svg:"klok",
+    omschrijving:"Berekent de wettelijke rente over een vordering, per periode met het percentage dat toen gold, inclusief rente op rente per jaar.",
+    artikelen:[ART("Rol","Je bent juridisch medewerker op een advocatenkantoor."),ART("Taak","Je berekent de wettelijke rente over een vordering."),
+      ART("Werkwijze","Je stelt eerst vast of het om een consumententransactie of een handelstransactie gaat (art. 6:119 of 6:119a BW).","Je rekent met het rekengereedschap, nooit uit je hoofd.","Je telt de rente aan het eind van elk jaar bij de hoofdsom."),
+      ART("Grenzen","Je noemt geen bedrag zonder de periodes en percentages erbij.","Weet je de vervaldatum niet zeker, dan vraag je ernaar."),ART("Antwoord","Je begint met het totaalbedrag en geeft daarna een tabel per periode.")],
+    tools:["wet","reken","stuk"]},
+  {sleutel:"wacht",naam:"Jurisprudentiewacht",kort:"Houdt nieuwe uitspraken over jouw onderwerpen bij",kleur:"i-indigo",svg:"weegschaal",
+    omschrijving:"Zoekt elke week nieuwe uitspraken over jouw onderwerpen op rechtspraak.nl en zet een overzicht klaar in je mail.",
+    artikelen:[ART("Rol","Je bent kennismedewerker op een advocatenkantoor."),ART("Taak","Je houdt nieuwe uitspraken bij over de onderwerpen die de advocaat opgeeft."),
+      ART("Werkwijze","Je zoekt per onderwerp naar uitspraken van de afgelopen week.","Je leest van elke uitspraak de beslissing, niet alleen de samenvatting.","Je slaat uitspraken over die je vorige week al meldde."),
+      ART("Grenzen","Je noemt alleen uitspraken die je echt vond, met ECLI-nummer.","Je verstuurt nooit zelf iets."),ART("Antwoord","Per onderwerp twee of drie regels per uitspraak, met de link.")],
+    tools:["uitspraken","mail"]}
 ];
 function nieuweAgent(m,extra={}){
   const a=Object.assign({id:"a"+Date.now().toString(36),termijn:false,naam:m.naam,omschrijving:m.omschrijving,kort:m.kort,kleur:m.kleur,svg:m.svg,
@@ -169,9 +171,9 @@ function nieuweAgent(m,extra={}){
 }
 function opzetVan(tekst){
   const t=tekst.toLowerCase();
-  if(/dagvaard/.test(t))return MODELLEN[0];
-  if(/samenvat|processtuk|conclusie/.test(t))return MODELLEN[1];
-  if(/brief|wederpartij|ingebrekestelling/.test(t))return MODELLEN[2];
+  if(/bron|ecli|verwijzing|citaat|bestaan/.test(t))return MODELLEN[0];
+  if(/rente/.test(t))return MODELLEN[1];
+  if(/nieuwe uitspraken|jurisprudentie|bijhouden/.test(t))return MODELLEN[2];
   const zin=tekst.replace(/\s+/g," ").trim().replace(/[.!?]+$/,"");
   return {naam:"Nieuwe agent",kort:zin.length>60?zin.slice(0,58)+"…":zin,kleur:"i-paars",svg:"persoon",omschrijving:zin+".",
     artikelen:[ART("Rol","Je bent juridisch medewerker op een advocatenkantoor."),ART("Taak",zin+"."),
@@ -180,34 +182,35 @@ function opzetVan(tekst){
     tools:["wet","stuk"]};
 }
 
-/* ===== bibliotheek (verzonnen voorbeelden) ===== */
+/* ===== bibliotheek (voorbeelden, nog zonder echte auteurs) ===== */
 const GEBIEDEN=["Civiel procesrecht","Arbeidsrecht","Huurrecht","Verbintenissenrecht","Privacyrecht","Ondernemingsrecht","Algemeen"];
 const BIEB=[
-  {id:"b1",naam:"Appeltermijn-check",auteur:"mr. S. Bouwman",plaats:"Zwolle",gebied:"Civiel procesrecht",likes:214,over:61,proef:[18,18],datum:"2026-11-28",kleur:"i-indigo",svg:"kalender",
+  {id:"b1",naam:"Appeltermijn-check",auteur:"",gebied:"Civiel procesrecht",likes:214,over:61,proef:[18,18],datum:"2026-11-28",kleur:"i-indigo",svg:"kalender",
     omschrijving:"Rekent de termijn voor hoger beroep en cassatie uit, met weekenden en feestdagen, en noemt steeds het wetsartikel.",
     artikelen:[ART("Taak","Je berekent de termijn voor hoger beroep of cassatie tegen een uitspraak."),ART("Werkwijze","Je zoekt eerst op welk artikel de termijn regelt.","Je rekent met het rekengereedschap, nooit uit je hoofd.","Je houdt rekening met de Algemene termijnenwet."),ART("Grenzen","Je noemt nooit een datum zonder bron.")],tools:["wet","termijn","uitspraken"]},
-  {id:"b2",naam:"Processtuk samenvatten",auteur:"mr. M. Smit",plaats:"Den Haag",gebied:"Algemeen",likes:251,over:88,proef:[8,8],datum:"2026-11-12",kleur:"i-grijs",svg:"lijst",
-    omschrijving:"Zet de stellingen van beide partijen naast elkaar, met paginanummers, zonder eigen oordeel.",
-    artikelen:[ART("Taak","Je vat een processtuk samen."),ART("Werkwijze","Je zet de stellingen van beide partijen apart onder elkaar.","Je noemt bij elke stelling de bladzijde."),ART("Grenzen","Je geeft geen eigen oordeel.")],tools:["stuk"]},
-  {id:"b3",naam:"Ontslag op staande voet toetsen",auteur:"mr. N. El Amrani",plaats:"Rotterdam",gebied:"Arbeidsrecht",likes:187,over:40,proef:[9,10],datum:"2026-11-20",kleur:"i-oranje",svg:"weegschaal",
-    omschrijving:"Zet de feiten naast de eisen van art. 7:677 en 7:678 BW en noemt wat nog ontbreekt in het dossier.",
-    artikelen:[ART("Taak","Je toetst of een ontslag op staande voet aan de wettelijke eisen voldoet."),ART("Werkwijze","Je zet de feiten op een rij.","Je toetst ze aan art. 7:677 en 7:678 BW.","Je zoekt vergelijkbare uitspraken."),ART("Grenzen","Je geeft geen kansinschatting; je noemt wat ontbreekt.")],tools:["wet","uitspraken","stuk"]},
-  {id:"b4",naam:"Inzageverzoek AVG beantwoorden",auteur:"mr. P. Visser",plaats:"Amsterdam",gebied:"Privacyrecht",likes:142,over:35,proef:[11,12],datum:"2026-11-25",kleur:"i-teal",svg:"schild",
-    omschrijving:"Stelt een antwoord op een inzageverzoek (art. 15 AVG) op en bewaakt de termijn van een maand.",
-    artikelen:[ART("Taak","Je stelt een antwoord op een inzageverzoek op."),ART("Werkwijze","Je gaat na welke gegevens onder art. 15 AVG vallen.","Je rekent de antwoordtermijn uit (art. 12 lid 3 AVG)."),ART("Grenzen","Je verstuurt nooit zelf iets.")],tools:["wet","termijn","mail"]},
-  {id:"b5",naam:"Dagvaarding controleren",auteur:"mr. R. Hoekstra",plaats:"Leeuwarden",gebied:"Civiel procesrecht",likes:133,over:28,proef:[15,15],datum:"2026-10-30",kleur:"i-teal",svg:"doc",
-    omschrijving:"Loopt een conceptdagvaarding na op de vereisten van art. 45 en 111 Rv en geeft per punt aan wat ontbreekt.",
-    artikelen:[ART("Taak","Je controleert een conceptdagvaarding."),ART("Werkwijze","Je loopt art. 45 en 111 Rv punt voor punt na.","Je noemt per ontbrekend onderdeel het artikel."),ART("Grenzen","Je verandert niets aan het stuk.")],tools:["wet","stuk"]},
-  {id:"b6",naam:"Huurverhoging nagaan",auteur:"mr. J. de Groot",plaats:"Groningen",gebied:"Huurrecht",likes:96,over:22,proef:[14,14],datum:"2026-11-03",kleur:"i-groen",svg:"map",
-    omschrijving:"Gaat na of een voorgestelde huurverhoging binnen de wettelijke regels valt en welke termijn geldt voor bezwaar.",
-    artikelen:[ART("Taak","Je gaat na of een huurverhoging aan de wettelijke regels voldoet."),ART("Werkwijze","Je zoekt de geldende regels op.","Je rekent de termijnen uit."),ART("Grenzen","Weet je iets niet zeker, dan zeg je dat.")],tools:["wet","termijn"]},
-  {id:"b7",naam:"Verjaring in kaart",auteur:"mr. E. Jansen",plaats:"Eindhoven",gebied:"Verbintenissenrecht",likes:78,over:19,proef:[20,21],datum:"2026-11-16",kleur:"i-paars",svg:"klok",
-    omschrijving:"Zoekt per vordering de verjaringstermijn op (onder meer art. 3:307-3:311 BW) en noemt wanneer de termijn begon.",
-    artikelen:[ART("Taak","Je bepaalt per vordering de verjaringstermijn."),ART("Werkwijze","Je bepaalt eerst wat voor vordering het is.","Je zoekt het artikel op dat de termijn regelt.","Je noemt wanneer de termijn begon en of hij is gestuit."),ART("Grenzen","Je noemt geen termijn zonder bron.")],tools:["wet","termijn","uitspraken"]},
-  {id:"b8",naam:"Ingebrekestelling opstellen",auteur:"mr. T. Kok",plaats:"Breda",gebied:"Verbintenissenrecht",likes:64,over:12,proef:[6,7],datum:"2026-11-27",kleur:"i-blauw",svg:"brief",
-    omschrijving:"Schrijft een concept-ingebrekestelling (art. 6:82 BW) met een redelijke termijn. Verstuurt niets.",
-    artikelen:[ART("Taak","Je schrijft een concept-ingebrekestelling."),ART("Werkwijze","Je noemt de tekortkoming concreet.","Je geeft een redelijke termijn voor nakoming (art. 6:82 BW)."),ART("Grenzen","Je verstuurt nooit zelf iets.")],tools:["wet","mail"]}
+  {id:"b9",naam:"Bronnencheck processtuk",auteur:"",gebied:"Algemeen",likes:251,over:88,proef:[12,12],datum:"2026-11-12",kleur:"i-teal",svg:"doc",
+    omschrijving:"Zoekt elk wetsartikel en elke ECLI in een processtuk op en meldt wat niet bestaat, vervallen is of iets anders zegt dan het stuk beweert.",
+    artikelen:[ART("Taak","Je controleert of de bronnen in een processtuk kloppen."),ART("Werkwijze","Je maakt eerst een lijst van alle wetsartikelen en ECLI-nummers.","Je zoekt elke bron op.","Je vergelijkt wat het stuk zegt met de tekst die je vond."),ART("Grenzen","Vind je een bron niet, dan zeg je dat en gok je niet.")],tools:["wet","uitspraken","stuk"]},
+  {id:"b10",naam:"Wettelijke rente",auteur:"",gebied:"Verbintenissenrecht",likes:187,over:40,proef:[10,10],datum:"2026-11-20",kleur:"i-groen",svg:"klok",
+    omschrijving:"Berekent de wettelijke rente (art. 6:119 en 6:119a BW) per periode met het percentage dat toen gold, inclusief rente op rente per jaar.",
+    artikelen:[ART("Taak","Je berekent de wettelijke rente over een vordering."),ART("Werkwijze","Je bepaalt eerst of art. 6:119 of 6:119a BW geldt.","Je rekent met het rekengereedschap, per periode.","Je telt de rente elk jaar bij de hoofdsom."),ART("Grenzen","Je noemt geen bedrag zonder de periodes en percentages.")],tools:["wet","reken","stuk"]},
+  {id:"b11",naam:"Jurisprudentiewacht",auteur:"",gebied:"Algemeen",likes:142,over:35,proef:[7,8],datum:"2026-11-25",kleur:"i-indigo",svg:"weegschaal",
+    omschrijving:"Zoekt elke week nieuwe uitspraken over jouw onderwerpen op rechtspraak.nl en zet een overzicht met links klaar in je mail.",
+    artikelen:[ART("Taak","Je houdt nieuwe uitspraken bij over de opgegeven onderwerpen."),ART("Werkwijze","Je zoekt per onderwerp naar uitspraken van de afgelopen week.","Je slaat uitspraken over die je al meldde."),ART("Grenzen","Je noemt alleen uitspraken die je echt vond, met ECLI-nummer.","Je verstuurt nooit zelf iets.")],tools:["uitspraken","mail"]},
+  {id:"b12",naam:"Transitievergoeding",auteur:"",gebied:"Arbeidsrecht",likes:133,over:28,proef:[15,15],datum:"2026-10-30",kleur:"i-oranje",svg:"weegschaal",
+    omschrijving:"Rekent de transitievergoeding uit (art. 7:673 BW) op basis van loon en dienstjaren, met het maximum dat in dat jaar geldt.",
+    artikelen:[ART("Taak","Je berekent de transitievergoeding."),ART("Werkwijze","Je haalt begin- en einddatum en het loon uit de stukken.","Je zoekt het maximum van dat jaar op.","Je rekent met het rekengereedschap."),ART("Grenzen","Ontbreekt een gegeven, dan vraag je ernaar.")],tools:["wet","reken","stuk"]},
+  {id:"b6",naam:"Huurverhoging nagaan",auteur:"",gebied:"Huurrecht",likes:96,over:22,proef:[14,14],datum:"2026-11-03",kleur:"i-groen",svg:"map",
+    omschrijving:"Zoekt het maximale verhogingspercentage voor dat jaar op, rekent na of het voorstel daarbinnen blijft en noemt de termijn voor bezwaar.",
+    artikelen:[ART("Taak","Je gaat na of een huurverhoging aan de wettelijke regels voldoet."),ART("Werkwijze","Je zoekt het maximum voor dat jaar op.","Je rekent het voorstel na.","Je rekent de termijnen uit."),ART("Grenzen","Weet je iets niet zeker, dan zeg je dat.")],tools:["wet","reken","termijn"]},
+  {id:"b7",naam:"Verjaring in kaart",auteur:"",gebied:"Verbintenissenrecht",likes:78,over:19,proef:[20,21],datum:"2026-11-16",kleur:"i-paars",svg:"klok",
+    omschrijving:"Zoekt per vordering de verjaringstermijn op (onder meer art. 3:307-3:311 BW), leest stuitingsbrieven uit het dossier en rekent de einddatum uit.",
+    artikelen:[ART("Taak","Je bepaalt per vordering wanneer hij verjaart."),ART("Werkwijze","Je bepaalt eerst wat voor vordering het is.","Je zoekt het artikel op dat de termijn regelt.","Je zoekt in het dossier naar stuitingshandelingen en rekent vanaf de laatste."),ART("Grenzen","Je noemt geen termijn zonder bron.")],tools:["wet","termijn","stuk"]},
+  {id:"b13",naam:"Rolkalender bijwerken",auteur:"",gebied:"Civiel procesrecht",likes:64,over:12,proef:[9,9],datum:"2026-11-27",kleur:"i-blauw",svg:"kalender",
+    omschrijving:"Leest nieuwe rolberichten en oproepingen, rekent elke uiterste datum uit en zet herinneringen klaar. Verstuurt niets.",
+    artikelen:[ART("Taak","Je houdt de proceshandelingen en uiterste data bij."),ART("Werkwijze","Je leest elk nieuw rolbericht.","Je rekent elke termijn uit met het rekengereedschap.","Je zet een herinnering klaar ruim voor de uiterste datum."),ART("Grenzen","Je verstuurt nooit zelf iets.")],tools:["stuk","termijn","mail"]}
 ];
+const wie=b=>b.auteur||"Voorbeeldagent";
 const likes=b=>b.likes+(OPS.likes[b.id]?1:0);
 const overgenomen=b=>b.over+(OPS.over[b.id]||0);
 function eigenInBieb(){
@@ -263,10 +266,10 @@ const VRAGEN={
   proefzaken:["Hoeveel proefzaken heb ik nodig?"],proefdraaien:["Waarom stopt de agent vanzelf?","Wat gebeurt er als ik niet parafeer?"],register:["Wat doe ik met een fout antwoord?"],uitleg:["Leg een ronde uit met een voorbeeld"],
   delen:["Wat zien anderen van mijn agent?","Kan ik een publicatie terugdraaien?"],bibliotheek:["Hoe kies ik een goede agent?","Wat betekent overnemen?"],gedeeld:["Wat gebeurt er als ik hem overneem?"]};
 const ANTW={
-  "Hoe begin ik?":"Typ in het grote veld in één zin wat je agent moet doen en druk op Maak een opzet. Je krijgt een eerste instructie die je kunt aanpassen. Daarna loop je de stappen in de zijbalk van boven naar beneden door; onderaan elk scherm staat de volgende stap.",
+  "Hoe begin ik?":"Beschrijf in het grote veld kort wat je agent moet doen en druk op Maak een opzet. Je krijgt een eerste instructie die je kunt aanpassen. Daarna loop je de stappen in de zijbalk van boven naar beneden door; onderaan elk scherm staat de volgende stap.",
   "Wat moet ik nu doen?":()=>`Begin bij de instructie en loop dan de stappen in de zijbalk door. Onderaan elk scherm staat een knop naar de volgende stap. ${huidig.publiek?"Je agent staat al in de Bibliotheek.":"Als laatste kun je hem delen in de Bibliotheek."}`,
   "Hoe schrijf ik een goede instructie?":"Zoals je een stagiair instrueert: eerst wie hij is, dan wat de taak is, dan de volgorde van werken, dan wat hij nooit mag, en tot slot hoe het antwoord eruit moet zien. Korte zinnen, één afspraak per regel.",
-  "Welke agent past bij mijn praktijk?":"Begin met een taak die vaak terugkomt en waarvan je het goede antwoord kunt controleren. Termijnen zijn daarom een goede eerste agent; een processtuk beoordelen is veel lastiger te toetsen. Kijk ook in de Bibliotheek of een collega er al een maakte.",
+  "Welke agent past bij mijn praktijk?":"Begin met een taak die vaak terugkomt en waarvan je het goede antwoord kunt controleren. Een agent loont vooral als hij zelf iets moet opzoeken, uitrekenen of bijhouden, zoals termijnen, rente of nieuwe uitspraken. Een stuk samenvatten of een brief schrijven kan elk taalmodel ook zonder agent. Kijk ook in de Bibliotheek of een collega er al een maakte.",
   "Wat kan er beter aan deze agent?":()=>!huidig.termijn?"Geef hem een paar proefzaken waarvan je het antwoord weet, zodat je kunt zien of hij goed werkt.":S.versie<4?"Proefzaak 4 gaat mis: bij een termijn die op Eerste Kerstdag eindigt, noemt hij de verkeerde dag. Bij Proefzaken kun je mijn voorstel om dat op te lossen aanvaarden.":"De proefzaken slagen. Een volgende stap is uitspraken zoeken aanzetten, met in de instructie dat hij alleen uitspraken noemt die hij echt vond.",
   "Waarom werkt een werkwijze in stappen?":"Een taalmodel volgt een uitgeschreven volgorde trouwer dan een algemene opdracht. Door eerst het artikel te laten opzoeken, staat de bron al in zijn berichten voordat hij gaat rekenen.",
   "Waarom vraagt e-mail om mijn paraaf?":"Een concept-e-mail gaat over je cliënt en komt in jouw mailprogramma. Daarom wacht hij op je akkoord. Versturen kan hij helemaal niet.",
@@ -386,7 +389,7 @@ $("#welkomWeg").addEventListener("click",()=>{$("#welkom").hidden=true;try{local
 function tekenTegels(){
   const tu=testUit.filter(u=>u&&u.ok).length,alles=tu===S.tests.length;
   $("#tegels").innerHTML=AGENTS.map(a=>`<a class="tegel" href="#overzicht" data-kies="${a.id}"><span class="ikoon ${a.kleur}">${ic(a.svg)}</span><b>${esc(a.naam)}</b><p>${esc(a.kort)}</p>
-    <span class="st">${a.termijn?`<span class="bol ${alles?"groen":"oranje"}"></span>${tu} van ${S.tests.length} proefzaken juist`:a.herkomst?`<span class="bol"></span>Overgenomen van ${esc(a.herkomst.auteur)}`:`<span class="bol"></span>Concept, nog niet getest`}${a.publiek?` · <span class="gedeeld-tekst">${ic("wereld")}gedeeld</span>`:""}</span></a>`).join("")+
+    <span class="st">${a.termijn?`<span class="bol ${alles?"groen":"oranje"}"></span>${tu} van ${S.tests.length} proefzaken juist`:a.herkomst?`<span class="bol"></span>Overgenomen uit de Bibliotheek`:`<span class="bol"></span>Concept, nog niet getest`}${a.publiek?` · <span class="gedeeld-tekst">${ic("wereld")}gedeeld</span>`:""}</span></a>`).join("")+
     `<button type="button" class="tegel tegel-nieuw" id="tegelNieuw"><span class="ikoon">${ic("plus")}</span><b>Nieuwe agent</b><p>Beschrijf de taak hierboven, of kies een model.</p></button>`;
   $("#tegelNieuw").addEventListener("click",()=>{$("#startVraag").focus()});
   if(!$("#modellenKop")){
@@ -399,20 +402,21 @@ function tekenTegels(){
   }
 }
 $("#tegels").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,"overzicht")}});
+$("#startVraag").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#startForm").requestSubmit()}});
 $$("[data-vul]").forEach(b=>b.addEventListener("click",()=>{$("#startVraag").value=b.dataset.vul;$("#startVraag").focus()}));
-$("#startForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("#startVraag").value.trim();if(!v){$("#startVraag").focus();melding("Typ eerst in één zin wat je agent moet doen");return}
+$("#startForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("#startVraag").value.trim();if(!v){$("#startVraag").focus();melding("Beschrijf eerst kort wat je agent moet doen");return}
   const k=e.target.querySelector("button");k.disabled=true;k.textContent="Bezig…";await wacht(900);k.disabled=false;k.textContent="Maak een opzet";
   if(/hoger beroep|appeltermijn/i.test(v)){melding("Daarvoor heb je de Termijnbewaker al");kies("termijn","overzicht");return}
   const a=nieuweAgent(opzetVan(v));a.nieuw=true;$("#startVraag").value="";
   melding(`${a.naam} staat onder Je agents in de zijbalk`);kies(a.id,"instructie")});
 function tekenStartBieb(){
-  $("#startBieb").innerHTML=[...BIEB].sort((a,b)=>likes(b)-likes(a)).slice(0,3).map(b=>`<a class="rij" href="#gedeeld:${b.id}"><span class="ikoon ${b.kleur}">${ic(b.svg)}</span><span class="tekst">${esc(b.naam)}<small>${esc(b.auteur)} · ${esc(b.gebied)}</small></span><span class="waarde hartjes">${ic("hart")}${likes(b)}</span>${ic("chev","chev")}</a>`).join("");
+  $("#startBieb").innerHTML=[...BIEB].sort((a,b)=>likes(b)-likes(a)).slice(0,3).map(b=>`<a class="rij" href="#gedeeld:${b.id}"><span class="ikoon ${b.kleur}">${ic(b.svg)}</span><span class="tekst">${esc(b.naam)}<small>${esc(b.gebied)}</small></span><span class="waarde hartjes">${ic("hart")}${likes(b)}</span>${ic("chev","chev")}</a>`).join("");
 }
 
 /* ===== overzicht ===== */
 function tekenOverzicht(){
   $("#ovNaam").textContent=huidig.naam;$("#ovOmschr").textContent=huidig.omschrijving;
-  const h=$("#ovHerkomst");h.hidden=!huidig.herkomst;if(huidig.herkomst)h.innerHTML=`${ic("kopie")} Overgenomen uit de Bibliotheek: ${esc(huidig.herkomst.naam)} van ${esc(huidig.herkomst.auteur)}`;
+  const h=$("#ovHerkomst");h.hidden=!huidig.herkomst;if(huidig.herkomst)h.innerHTML=`${ic("kopie")} Overgenomen uit de Bibliotheek: ${esc(huidig.herkomst.naam)}`;
   $("#ovInstr").textContent=`${huidig.artikelen.length} onderdelen`;
   $("#ovDelenSub").textContent=huidig.publiek?`In de Bibliotheek sinds ${datum(huidig.publiek.datum,false)}`:"Nog niet in de Bibliotheek";
   $("#ovDelen").textContent=huidig.publiek?"Gedeeld":"";
@@ -692,7 +696,7 @@ function biebKaart(b,opts={}){
   const p=b.proef?`${b.proef[0]} van ${b.proef[1]} proefzaken juist`:"nog geen proefzaken";
   const vol=b.proef&&b.proef[0]===b.proef[1];
   return `<article class="bieb-kaart${opts.voorbeeld?" voorbeeld":""}" data-bieb="${b.id}">
-    <div class="bk-kop"><span class="ikoon ${b.kleur}">${ic(b.svg)}</span><div class="bk-titel"><b>${esc(b.naam)}</b><span>${esc(b.auteur)}${b.plaats?", "+esc(b.plaats):""}${b.eigen?' <em class="van-jou">van jou</em>':""}</span></div></div>
+    <div class="bk-kop"><span class="ikoon ${b.kleur}">${ic(b.svg)}</span><div class="bk-titel"><b>${esc(b.naam)}</b><span>${esc(wie(b))}${b.eigen?' <em class="van-jou">van jou</em>':""}</span></div></div>
     <p class="bk-tekst">${esc(b.omschrijving)}</p>
     <div class="bk-voet"><span class="label-gebied">${esc(b.gebied)}</span><span class="bk-proef${vol?" vol":""}">${ic(vol?"vinkje":"vink")}${p}</span>
       <span class="bk-acties">${opts.voorbeeld?`<span class="hartknop stil">${ic("hart")}<span>0</span></span>`:`${b.eigen?`<span class="hartknop stil" title="Je kunt je eigen agent niet waarderen">${ic("hart")}<span>${likes(b)}</span></span>`:`<button type="button" class="hartknop" data-like="${b.id}" aria-pressed="${!!OPS.likes[b.id]}" aria-label="Waardeer ${esc(b.naam)}">${ic("hart")}<span>${likes(b)}</span></button>`}
@@ -749,7 +753,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if
 function tekenGedeeld(){
   const b=alleBieb().find(x=>x.id===gedeeldId);if(!b)return;
   $("#gdNaam").textContent=b.naam;$("#gdOmschr").textContent=b.omschrijving;
-  $("#gdMeta").innerHTML=`${ic("persoon")}${esc(b.auteur)}${b.plaats?", "+esc(b.plaats):""} · <span class="label-gebied">${esc(b.gebied)}</span> · bijgewerkt ${geleden(b.datum)}`;
+  $("#gdMeta").innerHTML=`${ic("persoon")}${esc(wie(b))} · <span class="label-gebied">${esc(b.gebied)}</span> · bijgewerkt ${geleden(b.datum)}`;
   $("#gdLikes").textContent=likes(b);$("#gdOver").textContent=overgenomen(b);$("#gdProef").textContent=b.proef?`${b.proef[0]} van ${b.proef[1]}`:"–";
   $("#gdActies").innerHTML=b.eigen?`<a class="knop zacht" href="#overzicht" id="gdNaarEigen">Open je agent</a>`:
     `<button type="button" class="hartknop groot" data-like="${b.id}" aria-pressed="${!!OPS.likes[b.id]}">${ic("hart")}<span>${likes(b)}</span> Waardeer</button><button type="button" class="knop" id="gdNeemOver">${ic("kopie")}Neem over</button>`;
