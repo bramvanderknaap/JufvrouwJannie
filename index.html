@@ -106,7 +106,7 @@
   <div class="kopregel"><div><h1 class="grote-titel" data-titel>Gereedschap <button class="infoknop" data-info="gereedschap" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Wat de agent kan doen buiten zijn eigen kennis. Zet aan wat hij mag gebruiken.</p></div></div>
   <div class="groep met-ic" id="middelen"></div>
   <p class="groep-voet">Bij "na je paraaf" wacht de agent tot jij akkoord geeft. Versturen kan geen enkel gereedschap.</p>
-  <div class="voorstel" id="voorstelUitspr"><i data-ic="lamp"></i><div><p><b>Voorstel van de assistent.</b> Zet uitspraken zoeken aan, zodat hij rechtspraak over termijnen kan noemen.</p>
+  <div class="voorstel" id="voorstelUitspr"><i data-ic="lamp"></i><div><p><b>Voorstel van de assistent.</b> Zet uitspraak ophalen aan, zodat hij elke uitspraak die hij noemt eerst opzoekt op rechtspraak.nl.</p>
     <div class="acties"><button class="knop klein" data-vu="ja">Zet aan</button><button class="platknop" data-vu="nee">Negeer</button></div></div></div>
   <div class="groep-kop">Binnenkort</div>
   <div class="groep met-ic">
@@ -159,6 +159,7 @@
 <!-- ================= PROEFZAKEN ================= -->
 <section data-view="proefzaken" hidden>
   <div class="kopregel"><div><h1 class="grote-titel" data-titel>Proefzaken <button class="infoknop" data-info="proefzaken" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Zaken waarvan je het goede antwoord al weet. Draai ze opnieuw na elke wijziging.</p></div></div>
+  <div class="modus alleen-termijn" data-modus></div>
   <div class="alleen-termijn">
   <div class="groep"><div class="uitslagkop">
     <svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="achter" cx="23" cy="23" r="19"/><circle class="voor" id="ringVoor" cx="23" cy="23" r="19" stroke-dasharray="119.4" stroke-dashoffset="30"/></svg>
@@ -176,6 +177,9 @@
 <!-- ================= PROEFDRAAIEN ================= -->
 <section data-view="proefdraaien" hidden>
   <div class="kopregel"><div><h1 class="grote-titel" data-titel>Proefdraaien <button class="infoknop" data-info="proefdraaien" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Geef de agent een taak en volg wat hij doet.</p></div></div>
+  <div class="modus alleen-termijn" data-modus></div>
+  <form class="codevak" id="codeVak" hidden><div class="tekst"><b>Toegangscode</b><small>De echte agent kost tegoed bij Anthropic. Daarom vraagt De Junior eenmalig om de code van je kantoor.</small></div>
+    <input type="password" id="codeInput" autocomplete="current-password" aria-label="Toegangscode" required><button class="knop klein" type="submit">Ga verder</button></form>
   <div class="niet-termijn leegvak"><b>Proefdraaien kan hier nog niet</b><p>In deze preview kan alleen de Termijnbewaker echt een taak uitvoeren. In de echte versie geef je hier elke agent een taak en zie je elke stap die hij zet.</p></div>
   <div class="proef alleen-termijn">
     <div style="min-width:0">
@@ -234,7 +238,7 @@
 <section data-view="register" hidden>
   <div class="kopregel"><div><h1 class="grote-titel" data-titel>Register <button class="infoknop" data-info="register" aria-label="Uitleg"><i data-ic="info"></i></button></h1><p class="ondertitel">Elke taak met alle stappen, zodat je achteraf kunt nagaan waarop een antwoord berust.</p></div></div>
   <div class="alleen-termijn"><div class="groep register" id="register"></div>
-  <p class="groep-voet">Voorbeeldgegevens. In de preview wordt niets bewaard.</p></div>
+  <p class="groep-voet" id="registerVoet">Voorbeeldgegevens. In de preview wordt niets bewaard.</p></div>
   <div class="niet-termijn leegvak"><b>Nog geen taken</b><p>Zodra je agent een taak uitvoert, staat hier wat hij deed, stap voor stap.</p></div>
 </section>
 

@@ -456,3 +456,25 @@ body:not(.is-termijn) .alleen-termijn{display:none!important}
   .invulrij input,.invulrij textarea{min-width:0;width:100%}
   .bk-acties{margin-left:0;width:100%;justify-content:flex-end}
 }
+
+/* ===== echte of nagespeelde agent ===== */
+.modus{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--label2);margin:4px 0 16px;line-height:1.45}
+.modus:empty{display:none}
+.modus .bol{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--label3)}
+.modus.echt .bol{background:var(--groen-vul)}
+.modus b{color:var(--label);font-weight:600}
+.codevak{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:14px 16px;margin:0 0 16px}
+.codevak .tekst{flex:1 1 260px;min-width:0}
+.codevak small{display:block;font-size:13px;color:var(--label2);margin-top:2px}
+.codevak input{height:32px;border-radius:8px;border:.5px solid var(--scheid);background:var(--bg);padding:0 10px;font-size:15px;width:180px;color:inherit}
+.tl-fout{margin-top:4px;color:var(--rood);font-size:14px}
+.citaat a,.antwoordkaart a{color:var(--tint)}
+.opsom span{display:block;padding-left:14px;position:relative}
+.opsom span::before{content:"•";position:absolute;left:2px;color:var(--label2)}
+.opsom span+span{margin-top:3px}
+.denk-vol{white-space:pre-wrap}
+.pz-antwoord{margin-top:4px;font-size:13px}
+.pz-antwoord summary{cursor:pointer;color:var(--tint);list-style:none}
+.pz-antwoord summary::-webkit-details-marker{display:none}
+.pz-antwoord div{margin-top:6px;white-space:pre-wrap;color:var(--label2);max-height:220px;overflow:auto}
+.verbruik{font-size:12.5px;color:var(--label3);margin-top:6px}

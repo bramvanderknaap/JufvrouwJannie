@@ -93,13 +93,13 @@ const rekenV4=function berekenTermijn(startdatum, maanden){
 /* ===== gereedschap (sjablonen) ===== */
 const TOOLS={
   wet:{naam:"Wetsartikel opzoeken",tekst:"Haalt de geldende tekst van een artikel op via wetten.overheid.nl.",kleur:"i-indigo",icoon:"§",
-    schema:{name:"zoek_wetsartikel",description:"Haal de geldende tekst van een wetsartikel op.",input_schema:{type:"object",properties:{wet:{type:"string"},artikel:{type:"string"},lid:{type:"integer"}},required:["wet","artikel"]}}},
+    schema:{name:"zoek_wetsartikel",description:"Haal de geldende tekst van een Nederlands wetsartikel op uit het Basiswettenbestand.",input_schema:{type:"object",properties:{wet:{type:"string"},artikel:{type:"string"},lid:{type:"integer"},peildatum:{type:"string"}},required:["wet","artikel"]}}},
   termijn:{naam:"Termijn berekenen",tekst:"Rekent een termijn in maanden uit en schuift de laatste dag door bij een zaterdag of zondag.",kleur:"i-oranje",svg:"kalender",
-    schema:{name:"bereken_termijn",description:"Bereken de laatste dag van een termijn in maanden, met verlenging volgens de Algemene termijnenwet.",input_schema:{type:"object",properties:{startdatum:{type:"string",format:"date"},maanden:{type:"integer"}},required:["startdatum","maanden"]}}},
+    schema:{name:"bereken_termijn",description:"Bereken de laatste dag van een wettelijke termijn, met verlenging volgens de Algemene termijnenwet.",input_schema:{type:"object",properties:{startdatum:{type:"string"},maanden:{type:"integer"},weken:{type:"integer"},dagen:{type:"integer"}},required:["startdatum"]}}},
   mail:{naam:"E-mail opstellen",tekst:"Zet een concept klaar in je mailprogramma. Verstuurt nooit zelf.",kleur:"i-blauw",svg:"brief",
     schema:{name:"maak_concept_email",description:"Zet een concept-e-mail klaar. Verstuurt niets.",input_schema:{type:"object",properties:{aan:{type:"string"},onderwerp:{type:"string"},tekst:{type:"string"}},required:["onderwerp","tekst"]}}},
-  uitspraken:{naam:"Uitspraken zoeken",tekst:"Zoekt in gepubliceerde uitspraken op rechtspraak.nl.",kleur:"i-teal",svg:"weegschaal",
-    schema:{name:"zoek_uitspraken",description:"Zoek gepubliceerde uitspraken op rechtspraak.nl.",input_schema:{type:"object",properties:{zoekterm:{type:"string"}},required:["zoekterm"]}}},
+  uitspraken:{naam:"Uitspraak ophalen",tekst:"Haalt een uitspraak op van rechtspraak.nl aan de hand van het ECLI-nummer, zodat hij alleen uitspraken noemt die bestaan.",kleur:"i-teal",svg:"weegschaal",
+    schema:{name:"haal_uitspraak",description:"Haal een gepubliceerde uitspraak op van rechtspraak.nl aan de hand van het ECLI-nummer.",input_schema:{type:"object",properties:{ecli:{type:"string"}},required:["ecli"]}}},
   reken:{naam:"Bedrag berekenen",tekst:"Rekent rente en vergoedingen exact uit, met de percentages en maxima die in die periode golden.",kleur:"i-groen",icoon:"€",
     schema:{name:"bereken_bedrag",description:"Bereken wettelijke rente of een wettelijke vergoeding met de historische percentages en maxima.",input_schema:{type:"object",properties:{soort:{type:"string"},hoofdsom:{type:"number"},van:{type:"string",format:"date"},tot:{type:"string",format:"date"}},required:["soort"]}}},
   stuk:{naam:"Stuk uit het dossier lezen",tekst:"Leest een processtuk of productie die je meegeeft.",kleur:"i-grijs",svg:"doc",
@@ -270,7 +270,7 @@ const ANTW={
   "Wat moet ik nu doen?":()=>`Begin bij de instructie en loop dan de stappen in de zijbalk door. Onderaan elk scherm staat een knop naar de volgende stap. ${huidig.publiek?"Je agent staat al in de Bibliotheek.":"Als laatste kun je hem delen in de Bibliotheek."}`,
   "Hoe schrijf ik een goede instructie?":"Zoals je een stagiair instrueert: eerst wie hij is, dan wat de taak is, dan de volgorde van werken, dan wat hij nooit mag, en tot slot hoe het antwoord eruit moet zien. Korte zinnen, één afspraak per regel.",
   "Welke agent past bij mijn praktijk?":"Begin met een taak die vaak terugkomt en waarvan je het goede antwoord kunt controleren. Een agent loont vooral als hij zelf iets moet opzoeken, uitrekenen of bijhouden, zoals termijnen, rente of nieuwe uitspraken. Een stuk samenvatten of een brief schrijven kan elk taalmodel ook zonder agent. Kijk ook in de Bibliotheek of een collega er al een maakte.",
-  "Wat kan er beter aan deze agent?":()=>!huidig.termijn?"Geef hem een paar proefzaken waarvan je het antwoord weet, zodat je kunt zien of hij goed werkt.":S.versie<4?"Proefzaak 4 gaat mis: bij een termijn die op Eerste Kerstdag eindigt, noemt hij de verkeerde dag. Bij Proefzaken kun je mijn voorstel om dat op te lossen aanvaarden.":"De proefzaken slagen. Een volgende stap is uitspraken zoeken aanzetten, met in de instructie dat hij alleen uitspraken noemt die hij echt vond.",
+  "Wat kan er beter aan deze agent?":()=>!huidig.termijn?"Geef hem een paar proefzaken waarvan je het antwoord weet, zodat je kunt zien of hij goed werkt.":S.versie<4?"Proefzaak 4 gaat mis: bij een termijn die op Eerste Kerstdag eindigt, noemt hij de verkeerde dag. Bij Proefzaken kun je mijn voorstel om dat op te lossen aanvaarden.":"De proefzaken slagen. Een volgende stap is uitspraak ophalen aanzetten, met in de instructie dat hij elke uitspraak eerst opzoekt voordat hij haar noemt.",
   "Waarom werkt een werkwijze in stappen?":"Een taalmodel volgt een uitgeschreven volgorde trouwer dan een algemene opdracht. Door eerst het artikel te laten opzoeken, staat de bron al in zijn berichten voordat hij gaat rekenen.",
   "Waarom vraagt e-mail om mijn paraaf?":"Een concept-e-mail gaat over je cliënt en komt in jouw mailprogramma. Daarom wacht hij op je akkoord. Versturen kan hij helemaal niet.",
   "Welke stukken heeft hij nodig?":"Vooral je eigen kantoorafspraken, zoals de marge die jullie in de agenda aanhouden. De wettekst haalt hij zelf op, zodat hij altijd de geldende versie gebruikt.",
@@ -441,9 +441,8 @@ $("#instructieTekst").addEventListener("click",e=>{const b=e.target.closest("[da
   const a=huidig.artikelen[+b.dataset.erbij];a.leden.push("");tekenInstructie();
   const ts=$$(`#instructieTekst .artikel[data-a="${b.dataset.erbij}"] textarea`);ts[ts.length-1].focus()});
 let bT;function bewaarLater(){clearTimeout(bT);bT=setTimeout(bewaar,500)}
-function systeemPrompt(){
-  $("#systeemPrompt").textContent=huidig.artikelen.map((a,i)=>"# "+a.kop+"\n"+a.leden.filter(Boolean).map((l,j)=>`${i+1}.${j+1} ${l}`).join("\n")).join("\n\n");
-}
+const instructieVan=a=>a.artikelen.map((x,i)=>"# "+x.kop+"\n"+x.leden.filter(Boolean).map((l,j)=>`${i+1}.${j+1} ${l}`).join("\n")).join("\n\n");
+function systeemPrompt(){$("#systeemPrompt").textContent=instructieVan(huidig)}
 $("#opzetWeg").addEventListener("click",()=>{huidig.nieuw=false;$("#opzetBanner").hidden=true});
 $$("[data-v44]").forEach(b=>b.addEventListener("click",()=>{
   const t=termijnAgent();t.v44klaar=true;
@@ -464,7 +463,7 @@ function tekenMiddelen(){
 }
 $("#middelen").addEventListener("change",e=>{const t=huidig.tools.find(x=>x.id===e.target.closest("[data-id]").dataset.id);t.aan=e.target.checked;tekenMiddelen();stand();bewaar()});
 $("#middelen").addEventListener("click",e=>{const b=e.target.closest("[data-zelf]");if(!b)return;const t=huidig.tools.find(x=>x.id===b.closest("[data-id]").dataset.id);t.zelf=b.dataset.zelf==="1";tekenMiddelen();zetSeg();stand();bewaar()});
-$$("[data-vu]").forEach(b=>b.addEventListener("click",()=>{huidig.vuKlaar=true;if(b.dataset.vu==="ja"){huidig.tools.find(t=>t.id==="uitspraken").aan=true;tekenMiddelen();stand();melding("Uitspraken zoeken staat aan")}$("#voorstelUitspr").hidden=true}));
+$$("[data-vu]").forEach(b=>b.addEventListener("click",()=>{huidig.vuKlaar=true;if(b.dataset.vu==="ja"){huidig.tools.find(t=>t.id==="uitspraken").aan=true;tekenMiddelen();stand();melding("Uitspraak ophalen staat aan")}$("#voorstelUitspr").hidden=true}));
 
 /* ===== stukken ===== */
 $("#stukInput").addEventListener("change",e=>{[...e.target.files].forEach(f=>{const r=document.createElement("div");r.className="rij nieuw";
@@ -496,11 +495,12 @@ function stand(){
   const g=testUit.filter(u=>u&&u.ok).length,t=S.tests.length,alles=g===t;
   $("#ovVersie").textContent=huidig.versie;
   if(huidig.termijn){
-    $("#ovProef").textContent=`${g} van ${t}`;$("#ovProefLink").textContent="juist";$("#ovGewijzigd").textContent=`gewijzigd op ${S.versie>3?"30":"26"} november`;
-    $("#ovVoorstel").hidden=alles;
+    const niets=ECHT&&!testUit.some(Boolean);$("#ovProef").textContent=niets?"–":`${g} van ${t}`;$("#ovProefLink").textContent=niets?"nog niet getoetst":"juist";$("#ovGewijzigd").textContent=`gewijzigd op ${S.versie>3?"30":"26"} november`;
+    $("#ovVoorstel").hidden=ECHT?!testUit.some(u=>u&&!u.ok):alles;
+    if(ECHT){const mis=testUit.filter(u=>u&&!u.ok).length;$("#ovVoorstel p").innerHTML=`<b>${mis} ${mis===1?"proefzaak gaat":"proefzaken gaan"} mis.</b> Bekijk wat de agent antwoordde.`}
   }else{$("#ovProef").textContent="–";$("#ovProefLink").textContent="nog geen proefzaken";$("#ovGewijzigd").textContent=huidig.herkomst?"overgenomen":"eerste opzet";$("#ovVoorstel").hidden=true}
   const nv=$("#navStip");if(nv)nv.classList.toggle("ok",alles);
-  $("#pzUitslag").textContent=`${g} van ${t} juist`;
+  $("#pzUitslag").textContent=ECHT&&!testUit.some(Boolean)?"Nog niet getoetst":`${g} van ${t} juist`;
   const omtrek=119.4;$("#ringVoor").style.strokeDashoffset=omtrek*(1-g/t);$("#ringVoor").style.stroke=alles?"var(--groen-vul)":"var(--oranje-vul)";
 }
 function tekenAgent(){tekenNav();tekenOverzicht();tekenInstructie();tekenMiddelen();zetSeg();stand()}
@@ -508,6 +508,7 @@ function tekenAgent(){tekenNav();tekenOverzicht();tekenInstructie();tekenMiddele
 /* ===== proefzaken ===== */
 function draaiTest(t){const r=S.reken(t.vonnis,3);return {uitkomst:r.laatste_dag,ok:r.laatste_dag===t.verwacht}}
 function tekenTests(bezig=-1){
+  if(ECHT)return tekenTestsEcht();
   $("#testLijst").innerHTML=`<div class="rij testrij kop"><span>Nr.</span><span>Proefzaak</span><span>Juiste laatste dag</span><span>Antwoord van de agent</span><span></span></div>`+
   S.tests.map((t,i)=>{const u=testUit[i];let oorz="";
     if(u&&!u.ok)oorz=(S.versie<4&&rekenV4(t.vonnis,3).laatste_dag===t.verwacht)?`<div class="oorzaak">${datum(u.uitkomst,false)} is een feestdag; het rekengereedschap slaat alleen weekenden over.</div>`:`<div class="oorzaak">Wijkt af. Controleer eerst of de proefzaak klopt.</div>`;
@@ -515,7 +516,16 @@ function tekenTests(bezig=-1){
       <span>${i===bezig?'<span class="l2">Wordt getoetst…</span>':u?datum(u.uitkomst)+oorz:'<span class="l2">Nog niet getoetst</span>'}</span>
       <span>${i===bezig||!u?"":`<span class="status-ic ${u.ok?"ok":"mis"}" aria-label="${u.ok?"juist":"onjuist"}">${ic(u.ok?"vinkje":"kruis")}</span>`}</span></div>`}).join("");
 }
+function tekenTestsEcht(){
+  $("#testLijst").innerHTML=`<div class="rij testrij kop"><span>Nr.</span><span>Proefzaak</span><span>Juiste laatste dag</span><span>Antwoord van de agent</span><span></span></div>`+
+  S.tests.map((t,i)=>{const u=testUit[i],bezig=pzBezig.has(i);
+    const ant=bezig?'<span class="l2">Wordt getoetst…</span>':!u?'<span class="l2">Nog niet getoetst</span>':u.fout?`<span class="oorzaak" style="margin:0">Mislukt: ${esc(u.fout)}</span>`:
+      `${u.uitkomst?datum(u.uitkomst):'<span class="l2">Geen datum in het antwoord</span>'}${u.ok?"":'<div class="oorzaak">Wijkt af van de juiste dag.</div>'}<details class="pz-antwoord"><summary>Lees het antwoord</summary><div>${esc(u.antwoord||"")}</div></details>`;
+    return `<div class="rij testrij"><span class="n">${i+1}</span><span>${esc(t.wat)}<small>Vonnis ${datum(t.vonnis,false)}</small></span><span>${datum(t.verwacht)}</span>
+      <span>${ant}</span><span>${bezig||!u?"":`<span class="status-ic ${u.ok?"ok":"mis"}" aria-label="${u.ok?"juist":"onjuist"}">${ic(u.ok?"vinkje":"kruis")}</span>`}</span></div>`}).join("");
+}
 async function testAlles(){
+  if(ECHT)return testAllesEcht();
   const k=$("#testKnop");k.disabled=true;k.textContent="Bezig…";testUit=[];
   for(let i=0;i<S.tests.length;i++){tekenTests(i);await wacht(380);testUit[i]=draaiTest(S.tests[i])}
   tekenTests();k.disabled=false;k.textContent="Draai alle proefzaken";$("#pzSub").textContent="Zojuist gedraaid met versie "+S.versie;stand();
@@ -523,7 +533,7 @@ async function testAlles(){
 }
 $("#testKnop").addEventListener("click",testAlles);
 $("#nieuwTest").addEventListener("submit",e=>{e.preventDefault();const v=$("#ntVonnis").value,w=$("#ntVerwacht").value;if(!v||!w)return;
-  S.tests.push({vonnis:v,verwacht:w,wat:"Eigen proefzaak"});testUit.push(draaiTest(S.tests[S.tests.length-1]));tekenTests();stand();melding("Proefzaak toegevoegd en getoetst")});
+  S.tests.push({vonnis:v,verwacht:w,wat:"Eigen proefzaak"});if(ECHT){tekenTests();stand();melding("Toegevoegd. Draai de proefzaken om hem te toetsen.");return}testUit.push(draaiTest(S.tests[S.tests.length-1]));tekenTests();stand();melding("Proefzaak toegevoegd en getoetst")});
 function pzVoorstel(){
   $("#pzVoorstel").innerHTML=`<div class="voorstel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC.lamp}</svg><div><p><b>Proefzaak 4: Eerste Kerstdag niet meegeteld.</b> Op 25 december eindigt de termijn op een feestdag; art. 1 lid 1 Atw schuift hem dan door. Voorstel: laat het rekengereedschap <ins>ook de feestdagen van art. 3 Atw overslaan</ins>, plus Goede Vrijdag.</p>
     <div class="acties"><button class="knop klein" id="losOp">Pas het rekengereedschap aan</button><button class="platknop" id="negeerOp">Negeer</button></div></div></div>`;
@@ -615,7 +625,7 @@ function nieuweRonde(){ronde++;$("#ringRonde").textContent=ronde;$("#cRonde").te
 const ART339="Indien de wet niet anders bepaalt, moet hoger beroep worden ingesteld binnen drie maanden, te rekenen van de dag van de uitspraak.";
 
 async function draai(){
-  if(loopt||!huidig.termijn)return;loopt=true;const knop=$("#startKnop");knop.disabled=true;knop.innerHTML="Bezig…";
+  if(loopt||!huidig.termijn)return;if(ECHT)return draaiEcht();loopt=true;const knop=$("#startKnop");knop.disabled=true;knop.innerHTML="Bezig…";
   $("#tijdlijn").innerHTML="";$("#leeg").hidden=true;$$(".lusring path").forEach(p=>p.classList.toggle("af",false));ronde=0;parafen=0;$("#cParaaf").textContent="0";berichten=[];$("#logboek").innerHTML="";
   t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);
   const taak=$("#taak").value.trim(),mail=termijnAgent().tools.find(t=>t.id==="mail"),metMail=mail.aan&&/e-?mail/i.test(taak);
@@ -682,8 +692,197 @@ async function draai(){
 }
 $("#startKnop").addEventListener("click",draai);
 
+/* ===== echte agent: Claude via /api/ronde, gereedschap via /api/gereedschap ===== */
+let ECHT=false;
+const NAAR_ID={zoek_wetsartikel:"wet",bereken_termijn:"termijn",maak_concept_email:"mail",haal_uitspraak:"uitspraken"};
+let toegangscode="";try{toegangscode=localStorage.getItem("junior-code")||""}catch(e){}
+async function laadStatus(){
+  try{const r=await fetch("/api/status",{cache:"no-store"});const j=r.ok?await r.json():null;ECHT=!!(j&&j.sleutel&&j.code)}catch(e){ECHT=false}
+  zetModus();
+}
+function zetModus(){
+  document.body.classList.toggle("echt",ECHT);
+  $$("[data-modus]").forEach(m=>{m.classList.toggle("echt",ECHT);m.innerHTML=ECHT
+    ?`<span class="bol"></span><span><b>Echte agent.</b> Claude Opus 5.5 denkt, de wettekst komt van wetten.overheid.nl en termijnen worden met code berekend. Gebruik geen echte cliëntgegevens.</span>`
+    :`<span class="bol"></span><span><b>Voorbeeld.</b> De stappen hieronder zijn nagespeeld. Zodra er een API-sleutel is ingesteld, werkt de agent echt.</span>`});
+  if(!ECHT)return;
+  S.reken=rekenV4;const t=termijnAgent().tools.find(x=>x.id==="termijn");
+  t.tekst="Rekent een termijn uit en schuift de laatste dag door bij een zaterdag, zondag, feestdag of Goede Vrijdag (Algemene termijnenwet).";
+  testUit=[];S.register=[];$("#pzVoorstel").innerHTML="";$("#pzSub").textContent="Nog niet gedraaid met de echte agent";
+  $("#registerVoet").textContent="Taken uit dit venster. Ze worden nog niet bewaard: herlaad je de pagina, dan is het register leeg.";
+  tekenMiddelen();tekenTests();tekenRegister();stand();
+}
+function vraagCode(){
+  const vak=$("#codeVak");vak.hidden=false;$("#codeInput").value="";$("#codeInput").focus();
+  return new Promise(res=>{vak.onsubmit=e=>{e.preventDefault();const v=$("#codeInput").value.trim();if(!v)return;toegangscode=v;try{localStorage.setItem("junior-code",v)}catch(x){}vak.hidden=true;res(v)}});
+}
+async function api(pad,data){
+  const r=await fetch(pad,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const f=new Error((j&&j.uitleg)||`De server gaf fout ${r.status}.`);f.code=j&&j.fout;throw f}
+  return j;
+}
+const contextTekst=()=>`\n\n# Context\nVandaag is het ${datum(vandaag())}. Je werkt in De Junior, een testomgeving voor advocaten. Antwoord in het Nederlands. Een concept-e-mail verschijnt alleen op het scherm van de advocaat; er wordt niets verstuurd.`;
+async function rondeEcht(agent,berichten,tools){
+  if(!toegangscode)await vraagCodeHier();
+  try{return await api("/api/ronde",{code:toegangscode,system:instructieVan(agent)+contextTekst(),messages:berichten,tools})}
+  catch(e){if(e.code==="code"){toegangscode="";try{localStorage.removeItem("junior-code")}catch(x){}melding("De toegangscode klopt niet");await vraagCodeHier();return rondeEcht(agent,berichten,tools)}throw e}
+}
+async function gereedschapEcht(blok){
+  try{const j=await api("/api/gereedschap",{naam:blok.name,input:blok.input});return j.ok?{ok:true,uitkomst:j.uitkomst}:{ok:false,fout:j.fout}}
+  catch(e){return {ok:false,fout:e.message}}
+}
+const toolResultaat=(blok,g)=>({type:"tool_result",tool_use_id:blok.id,content:JSON.stringify(g.ok?g.uitkomst:{fout:g.fout}),...(g.ok?{}:{is_error:true})});
+// eenvoudige opmaak van het antwoord: alinea's, opsommingen en **vet**
+function opmaak(t){
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(https?:\/\/[^\s)<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return t.trim().split(/\n{2,}/).map(blok=>{const r=blok.split("\n");
+    if(r.every(x=>/^\s*[-*•]\s+/.test(x)))return '<p class="opsom">'+r.map(x=>"<span>"+inl(x.replace(/^\s*[-*•]\s+/,""))+"</span>").join("")+"</p>";
+    return "<p>"+r.map(inl).join("<br>")+"</p>"}).join("");
+}
+const MND={januari:1,februari:2,maart:3,april:4,mei:5,juni:6,juli:7,augustus:8,september:9,oktober:10,november:11,december:12};
+function datumsIn(t){
+  const uit=[];let m;const re=/(\d{1,2})\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\s+(\d{4})|\b(\d{4})-(\d{2})-(\d{2})\b/gi;
+  while((m=re.exec(t))){uit.push(m[1]?`${m[3]}-${String(MND[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`:`${m[4]}-${m[5]}-${m[6]}`)}
+  return uit;
+}
+function kosten(u){if(!u)return 0;return (u.input_tokens||0)*4e-6+(u.output_tokens||0)*20e-6+(u.cache_read_input_tokens||0)*0.2e-6+(u.cache_creation_input_tokens||0)*5e-6}
+function telOp(a,u){if(!u)return a;["input_tokens","output_tokens","cache_read_input_tokens","cache_creation_input_tokens"].forEach(k=>a[k]=(a[k]||0)+(u[k]||0));return a}
+const euroTekst=d=>"$ "+d.toFixed(3).replace(".",",");
+
+function toonUitkomst(id,g,blok){
+  if(!g.ok)return `<p class="tl-fout">Mislukt: ${esc(g.fout)}</p>`;
+  const u=g.uitkomst;
+  if(id==="wet"){
+    if(!u.gevonden)return `<p class="tl-fout">${esc(u.fout||"Niet gevonden.")}</p>`;
+    const kern=u.lid_tekst||u.tekst;
+    return `<div class="citaat">“${esc(kern.length>700?kern.slice(0,700)+"…":kern)}”<small>art. ${esc(u.artikel)}${u.lid?" lid "+esc(u.lid):""} ${esc(u.wet)}, geldend sinds ${datum(u.geldend_sinds,false)}, via <a href="${esc(u.bron)}" target="_blank" rel="noopener">wetten.overheid.nl</a></small></div>`;
+  }
+  if(id==="termijn")return `<div class="citaat" style="font-family:var(--sans);font-size:14.5px">De termijn eindigt op ${datum(u.einddatum)}.${u.verlengd?` Dat is geen werkdag (${u.overgeslagen.map(o=>esc(o.reden)).join(", ")}); de laatste dag wordt ${datum(u.laatste_dag)}.`:""}<small>${esc(u.toelichting)}</small></div>`;
+  if(id==="uitspraken"){
+    if(!u.gevonden)return `<p class="tl-fout">${esc(u.fout||"Niet gevonden.")}</p>`;
+    return `<div class="citaat" style="font-family:var(--sans);font-size:14.5px"><b>${esc(u.ecli)}</b>, ${esc(u.instantie||"")}, ${esc(u.datum||"")}<br>${esc((u.inhoudsindicatie||"").slice(0,400))}<small><a href="${esc(u.bron)}" target="_blank" rel="noopener">rechtspraak.nl</a></small></div>`;
+  }
+  return `<pre class="def">${esc(JSON.stringify(u,null,2))}</pre>`;
+}
+const TOOLKOP={wet:"wetsartikel opzoeken",termijn:"termijn berekenen",mail:"e-mail opstellen",uitspraken:"uitspraak ophalen"};
+function toolZin(id,inp){
+  if(id==="wet")return `Zoekt artikel ${esc(inp.artikel||"")}${inp.lid?" lid "+esc(inp.lid):""} ${esc(inp.wet||"")} op.`;
+  if(id==="termijn")return `Rekent ${[inp.maanden&&inp.maanden+" maanden",inp.weken&&inp.weken+" weken",inp.dagen&&inp.dagen+" dagen"].filter(Boolean).join(" en ")||"de termijn"} vanaf ${/^\d{4}-\d{2}-\d{2}$/.test(inp.startdatum||"")?datum(inp.startdatum,false):esc(inp.startdatum||"?")}.`;
+  if(id==="uitspraken")return `Haalt ${esc(inp.ecli||"een uitspraak")} op.`;
+  return "Gebruikt gereedschap.";
+}
+async function vraagParaafEcht(id,blok){
+  fase("paraaf");parafen++;$("#cParaaf").textContent=parafen;log("regel: na paraaf. wacht op jou");
+  const inp=blok.input||{};
+  const inhoud=id==="mail"?`<p class="tl-tekst">Hij wil dit concept klaarzetten. Hij verstuurt niets.</p><div class="paraafkaart"><div class="mail">${inp.aan?`<p class="l2">Aan: ${esc(inp.aan)}</p>`:""}<p class="onderwerp">${esc(inp.onderwerp||"")}</p>${String(inp.tekst||"").split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div>`
+    :`<p class="tl-tekst">${toolZin(id,inp)} Dat mag pas na je paraaf.</p><div class="paraafkaart">`;
+  const li=item("paraaf",inhoud+`<div class="acties"><button class="knop" data-p="ja">${ic("pen")}Paraferen</button><button class="knop zacht" data-p="nee">Niet nu</button><span>Regel uit Regels: ${id==="mail"?"iets klaarzetten":"opzoeken en rekenen"} na paraaf</span></div></div>`,blok);
+  const t1=performance.now();
+  const mag=await new Promise(res=>li.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>res(b.dataset.p==="ja"),{once:true})));
+  t0+=performance.now()-t1;const nu=new Date(),uu=String(nu.getHours()).padStart(2,"0")+":"+String(nu.getMinutes()).padStart(2,"0");
+  li.querySelector(".paraafkaart .acties").innerHTML=mag?`<span class="getekend" style="margin:0">Geparafeerd door jou, ${uu}</span>`:`<span style="margin:0;color:var(--label2)">Niet geparafeerd, ${uu}</span>`;
+  log(mag?"paraaf gegeven":"geen paraaf");return mag;
+}
+
+async function draaiEcht(){
+  const agent=termijnAgent(),knop=$("#startKnop");
+  loopt=true;knop.disabled=true;knop.innerHTML="Bezig…";
+  $("#tijdlijn").innerHTML="";$("#leeg").hidden=true;$$(".lusring path").forEach(p=>p.classList.remove("af","aan","wacht"));ronde=0;parafen=0;$("#cParaaf").textContent="0";berichten=[];$("#logboek").innerHTML="";
+  t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);
+  const taak=$("#taak").value.trim(),tools=agent.tools.filter(t=>t.aan),ids=tools.map(t=>t.id),stappen=[],verbruik={};
+  if(S.model!=="online")melding("Het lokale model draait alleen op je eigen laptop. Deze test gebruikt Claude.");
+  log("start met claude-opus-5-5 (echt)");push({role:"user",content:taak});
+  let klaar=false,antwoord="",foutTekst="";
+  try{
+    while(ronde<S.maxStap){
+      nieuweRonde();fase("denk");
+      const dli=item("denk",'<p class="tl-tekst denkt typer">Denkt na…</p>');
+      const res=await rondeEcht(agent,berichten,ids);telOp(verbruik,res.usage);
+      log(`antwoord in ${(res.ms/1000).toFixed(1).replace(".",",")} s, stop_reason "${res.stop_reason}"`);
+      const denken=res.content.filter(b=>b.type==="thinking"&&b.thinking).map(b=>b.thinking).join("\n\n");
+      const teksten=res.content.filter(b=>b.type==="text").map(b=>b.text).join("\n\n");
+      const p=dli.querySelector(".denkt");p.classList.remove("typer");
+      const zichtbaar=denken||(res.stop_reason==="tool_use"?teksten:"");
+      p.classList.add("denk-vol");p.textContent=zichtbaar||(res.stop_reason==="tool_use"?"Kiest de volgende stap.":"Heeft genoeg en schrijft het antwoord.");
+      push({role:"assistant",content:res.content});
+      if(res.stop_reason!=="tool_use"){
+        if(res.stop_reason==="refusal")foutTekst="Het taalmodel weigerde deze taak.";
+        else if(res.stop_reason==="max_tokens")foutTekst="Het antwoord werd te lang en is afgebroken.";
+        antwoord=teksten;klaar=true;break;
+      }
+      const resultaten=[];
+      for(const blok of res.content.filter(b=>b.type==="tool_use")){
+        const id=NAAR_ID[blok.name],tool=tools.find(t=>t.id===id);fase("doe");log(`model vraagt ${blok.name}(${JSON.stringify(blok.input)})`);
+        if(!tool){resultaten.push(toolResultaat(blok,{ok:false,fout:"Dit gereedschap staat uit."}));continue}
+        if(!tool.zelf&&!(await vraagParaafEcht(id,blok))){fase("kijk");item("res",'<p class="tl-tekst">Geen paraaf. Hij gaat verder zonder.</p>');
+          resultaten.push(toolResultaat(blok,{ok:false,fout:"De advocaat gaf geen paraaf."}));stappen.push(`Vroeg een paraaf voor ${TOOLKOP[id]}; je gaf hem niet.`);continue}
+        if(id==="mail"){fase("doe");item("tool",'<p class="tl-tekst">Zet het concept klaar.</p>',blok,'<span>e-mail opstellen</span>');fase("kijk");
+          item("res",'<p class="tl-tekst">Het concept staat hierboven. Er is niets verzonden.</p>');
+          resultaten.push(toolResultaat(blok,{ok:true,uitkomst:{klaargezet:true,verzonden:false}}));stappen.push(tool.zelf?"Zette een concept-e-mail klaar.":"Vroeg een paraaf voor de concept-e-mail; je parafeerde.");continue}
+        fase("doe");item("tool",`<p class="tl-tekst">${toolZin(id,blok.input||{})}</p>`,blok,`<span>${TOOLKOP[id]}</span>`);
+        const g=await gereedschapEcht(blok);fase("kijk");log("uitkomst: "+JSON.stringify(g.ok?g.uitkomst:g.fout).slice(0,300));
+        item("res",toonUitkomst(id,g,blok));resultaten.push(toolResultaat(blok,g));
+        stappen.push(id==="wet"?(g.ok&&g.uitkomst.gevonden?`Zocht art. ${g.uitkomst.artikel}${g.uitkomst.lid?" lid "+g.uitkomst.lid:""} ${g.uitkomst.wet} op.`:`Zocht een artikel op; niet gevonden.`)
+          :id==="termijn"?(g.ok?`Rekende: laatste dag ${datum(g.uitkomst.laatste_dag)}.`:"Rekenen mislukte.")
+          :id==="uitspraken"?(g.ok&&g.uitkomst.gevonden?`Haalde ${g.uitkomst.ecli} op.`:"Een uitspraak werd niet gevonden."):"Gebruikte gereedschap.");
+      }
+      push({role:"user",content:resultaten});
+    }
+    if(!klaar)foutTekst=`Hij stopte na ${S.maxStap} rondes, het maximum dat je bij Regels instelde.`;
+  }catch(e){foutTekst=e.message}
+  fase("klaar");$$(".lusring path").forEach(p=>{p.classList.remove("aan","wacht");p.classList.add("af")});
+  const prijs=kosten(verbruik);
+  if(antwoord)item("antw",`<div class="antwoordkaart">${opmaak(antwoord)}<p class="verbruik tech">${(verbruik.input_tokens||0)+(verbruik.cache_read_input_tokens||0)+(verbruik.cache_creation_input_tokens||0)} tokens gelezen, ${verbruik.output_tokens||0} geschreven, ongeveer ${euroTekst(prijs)} (prijzen van Anthropic voor Opus 5.5)</p></div>`);
+  if(foutTekst){const li=item("antw",`<p class="tl-fout">${esc(foutTekst)}</p>`);li.querySelector("b").textContent="Gestopt"}
+  log(`klaar. verbruik: ${JSON.stringify(verbruik)}`);
+  clearInterval(klok);$("#cTijd").textContent=tijd();knop.disabled=false;knop.innerHTML=ic("play")+"Nog een keer";loopt=false;
+  const d=datumsIn(antwoord)[0];
+  S.register.unshift({datum:"Vandaag",taak:taak.length>80?taak.slice(0,78)+"…":taak,uitkomst:d?datum(d):(foutTekst?"geen antwoord":"zie antwoord"),opm:foutTekst?"Gestopt":parafen?"Paraaf gevraagd":`${ronde} rondes`,fout:!!foutTekst,
+    stappen:[...stappen,foutTekst?foutTekst:"Antwoordde."]});
+  tekenRegister();
+}
+
+// Een proefzaak: dezelfde lus, zonder scherm, zonder e-mail. Het eerste datum-antwoord telt.
+async function proefzaakEcht(t){
+  const agent=termijnAgent(),ids=agent.tools.filter(x=>x.aan&&x.id!=="mail").map(x=>x.id),verbruik={};
+  const taak=`Het vonnis is gewezen op ${datum(t.vonnis,false)}. Tot en met welke dag kan hoger beroep worden ingesteld?`;
+  const msgs=[{role:"user",content:taak}];
+  for(let r=0;r<S.maxStap;r++){
+    const res=await rondeEcht(agent,msgs,ids);telOp(verbruik,res.usage);msgs.push({role:"assistant",content:res.content});
+    if(res.stop_reason!=="tool_use"){
+      const tekst=res.content.filter(b=>b.type==="text").map(b=>b.text).join("\n\n");
+      const d=datumsIn(tekst).find(x=>x!==t.vonnis)||null;
+      return {uitkomst:d,ok:d===t.verwacht,antwoord:tekst,kosten:kosten(verbruik)};
+    }
+    const resultaten=[];
+    for(const blok of res.content.filter(b=>b.type==="tool_use")){
+      if(NAAR_ID[blok.name]==="mail"||!ids.includes(NAAR_ID[blok.name])){resultaten.push(toolResultaat(blok,{ok:false,fout:"Niet beschikbaar tijdens een proefzaak."}));continue}
+      resultaten.push(toolResultaat(blok,await gereedschapEcht(blok)));
+    }
+    msgs.push({role:"user",content:resultaten});
+  }
+  return {uitkomst:null,ok:false,antwoord:`Geen antwoord binnen ${S.maxStap} rondes.`,kosten:kosten(verbruik)};
+}
+let pzBezig=new Set();
+async function testAllesEcht(){
+  const k=$("#testKnop");k.disabled=true;k.textContent="Bezig…";testUit=[];let kost=0;
+  if(!toegangscode){await vraagCodeHier()}
+  const rij=[...S.tests.keys()];
+  async function werker(){while(rij.length){const i=rij.shift();pzBezig.add(i);tekenTests();
+    try{testUit[i]=await proefzaakEcht(S.tests[i]);kost+=testUit[i].kosten}catch(e){testUit[i]={uitkomst:null,ok:false,fout:e.message}}
+    pzBezig.delete(i);tekenTests();stand()}}
+  await Promise.all([werker(),werker()]);
+  k.disabled=false;k.textContent="Draai alle proefzaken";
+  const g=testUit.filter(u=>u&&u.ok).length;$("#pzSub").textContent=`Zojuist gedraaid met Claude, ongeveer ${euroTekst(kost)}`;stand();
+  melding(`${g} van ${S.tests.length} proefzaken juist`);
+}
+// de code wordt gevraagd op het scherm waar je bent
+function vraagCodeHier(){const vak=$("#codeVak");const sec=$(`[data-view="${huidigScherm}"]`);const m=sec&&sec.querySelector("[data-modus]");if(m)m.after(vak);return vraagCode()}
+
 /* ===== register ===== */
 function tekenRegister(){
+  if(!S.register.length){$("#register").innerHTML='<div class="rij"><span class="tekst l2">Nog geen taken. Geef de agent een taak bij Proefdraaien.</span></div>';return}
   $("#register").innerHTML=S.register.map(r=>`<details><summary><span class="datum">${r.datum}</span><span class="tekst" style="flex:1;min-width:0">${esc(r.taak)}<small class="l2" style="display:block;font-size:13px">Antwoord: ${r.uitkomst}</small></span><span class="waarde" style="color:${r.fout?"var(--rood)":"var(--label2)"};font-size:13px">${r.opm}</span>${ic("chev","chev")}</summary>
     <ol>${r.stappen.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>`).join("");
   $$("#register .chev").forEach(c=>c.style.color="var(--label3)");
@@ -772,6 +971,6 @@ function neemOver(b){
 /* ===== opstarten ===== */
 tekenAgent();tekenRegister();tekenCode();zetModel();zetTech();
 testUit=S.tests.map(draaiTest);tekenTests();stand();pzVoorstel();
-route();
+route();laadStatus();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(groei));
 })();
