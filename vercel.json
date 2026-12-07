@@ -28,6 +28,12 @@
     },
     "api/gereedschap.js": {
       "maxDuration": 30
+    },
+    "api/bouw.js": {
+      "maxDuration": 60
+    },
+    "api/proefbouw.js": {
+      "maxDuration": 60
     }
   }
 }

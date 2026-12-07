@@ -47,6 +47,7 @@ let OPS={};try{OPS=JSON.parse(localStorage.getItem(SLEUTEL)||"{}")||{}}catch(e){
 OPS.likes=OPS.likes||{};OPS.over=OPS.over||{};OPS.publiek=OPS.publiek||{};OPS.eigen=OPS.eigen||[];OPS.namen=OPS.namen||{};
 function bewaar(){
   OPS.eigen=AGENTS.filter(a=>!a.termijn).map(a=>({id:a.id,naam:a.naam,omschrijving:a.omschrijving,kort:a.kort,kleur:a.kleur,svg:a.svg,artikelen:a.artikelen,versie:a.versie,herkomst:a.herkomst,
+    werkkaart:a.werkkaart||null,voorbeeldvraag:a.voorbeeldvraag||"",kanNogNiet:a.kanNogNiet||"",beschrijving:a.beschrijving||"",proefzaken:a.proefzaken||[],
     tools:a.tools.map(t=>({id:t.id,aan:t.aan,zelf:t.zelf}))}));
   OPS.publiek={};AGENTS.forEach(a=>{if(a.publiek)OPS.publiek[a.id]=a.publiek});
   OPS.namen={termijn:termijnAgent().naam};
@@ -134,7 +135,8 @@ const S={versie:3,reken:rekenV3,model:"online",maxStap:8,
 };
 const AGENTS=[{id:"termijn",termijn:true,naam:(OPS.namen&&OPS.namen.termijn)||"Termijnbewaker",
   omschrijving:"Berekent de termijn voor hoger beroep tegen een vonnis en zet op verzoek een e-mail aan de cliënt klaar.",
-  kort:"Termijn voor hoger beroep, met e-mail aan de cliënt.",kleur:"i-indigo",svg:"kalender",artikelen:TERMIJN_ART,
+  kort:"Termijn voor hoger beroep, met e-mail aan de cliënt.",kleur:"i-indigo",svg:"kalender",artikelen:TERMIJN_ART,proefzaken:[],
+  werkkaart:{jij_geeft:"De datum van het vonnis",hij_doet:["Zoekt het wetsartikel op dat de termijn regelt","Rekent de termijn uit, met weekenden en feestdagen","Zet op verzoek een e-mail aan de cliënt klaar"],jij_krijgt:"De laatste dag om hoger beroep in te stellen, met het wetsartikel",wacht_op_jou:"Voordat hij een e-mail klaarzet"},
   tools:[maakTool("wet"),maakTool("termijn"),maakTool("mail",true,false),maakTool("uitspraken",false)],publiek:OPS.publiek.termijn||null,herkomst:null}];
 const termijnAgent=()=>AGENTS.find(a=>a.termijn);
 Object.defineProperty(S,"versie",{get:()=>termijnAgent().versie,set:v=>{termijnAgent().versie=v}});
@@ -163,10 +165,11 @@ const MODELLEN=[
       ART("Grenzen","Je noemt alleen uitspraken die je echt vond, met ECLI-nummer.","Je verstuurt nooit zelf iets."),ART("Antwoord","Per onderwerp twee of drie regels per uitspraak, met de link.")],
     tools:["uitspraken","mail"]}
 ];
+const ECHT_TOOLS=["wet","termijn","uitspraken","mail"];
 function nieuweAgent(m,extra={}){
   const a=Object.assign({id:"a"+Date.now().toString(36),termijn:false,naam:m.naam,omschrijving:m.omschrijving,kort:m.kort,kleur:m.kleur,svg:m.svg,
     artikelen:JSON.parse(JSON.stringify(m.artikelen)),versie:1,publiek:null,herkomst:null,
-    tools:Object.keys(TOOLS).filter(id=>id!=="termijn").map(id=>maakTool(id,m.tools.includes(id),id!=="mail"))},extra);
+    tools:Object.keys(TOOLS).filter(id=>ECHT_TOOLS.includes(id)||m.tools.includes(id)).map(id=>maakTool(id,m.tools.includes(id),id!=="mail"))},extra);
   AGENTS.push(a);bewaar();return a;
 }
 function opzetVan(tekst){
@@ -267,7 +270,7 @@ const VRAGEN={
   proefzaken:["Hoeveel proefzaken heb ik nodig?"],vragen:["Waarom stopt de agent vanzelf?","Wat gebeurt er als ik niet parafeer?"],register:["Wat doe ik met een fout antwoord?"],uitleg:["Leg een ronde uit met een voorbeeld"],
   delen:["Wat zien anderen van mijn agent?","Kan ik een publicatie terugdraaien?"],bibliotheek:["Hoe kies ik een goede agent?","Wat betekent overnemen?"],gedeeld:["Wat gebeurt er als ik hem overneem?"]};
 const ANTW={
-  "Hoe begin ik?":"Beschrijf in het grote veld kort wat je agent moet doen en druk op Maak een opzet. Je krijgt een eerste instructie die je kunt aanpassen. Daarna loop je de stappen in de zijbalk van boven naar beneden door; onderaan elk scherm staat de volgende stap.",
+  "Hoe begin ik?":"Vertel in het grote veld wat je wilt uitbesteden, zoals je het aan een stagiair zou vragen, en druk op Maak mijn agent. De Junior stelt je daarna twee of drie vragen en maakt de agent. Je kunt hem meteen uitproberen. Klopt een antwoord niet, zeg dan in één zin wat er anders moet.",
   "Wat moet ik nu doen?":()=>`Begin bij de instructie en loop dan de stappen in de zijbalk door. Onderaan elk scherm staat een knop naar de volgende stap. ${huidig.publiek?"Je agent staat al in de Bibliotheek.":"Als laatste kun je hem delen in de Bibliotheek."}`,
   "Hoe schrijf ik een goede instructie?":"Zoals je een stagiair instrueert: eerst wie hij is, dan wat de taak is, dan de volgorde van werken, dan wat hij nooit mag, en tot slot hoe het antwoord eruit moet zien. Korte zinnen, één afspraak per regel.",
   "Welke agent past bij mijn praktijk?":"Begin met een taak die vaak terugkomt en waarvan je het goede antwoord kunt controleren. Een agent loont vooral als hij zelf iets moet opzoeken, uitrekenen of bijhouden, zoals termijnen, rente of nieuwe uitspraken. Een stuk samenvatten of een brief schrijven kan elk taalmodel ook zonder agent. Kijk ook in de Bibliotheek of een collega er al een maakte.",
@@ -311,7 +314,7 @@ const AGENTVIEWS=["overzicht","vragen",...STAPPEN.map(s=>s[0]),"delen","register
 // oude adressen blijven werken
 const OUD={proefdraaien:"vragen",gereedschap:"mag",stukken:"mag",regels:"mag"};
 const ANKER={"mag-stukken":"mag","mag-regels":"mag","mag-gereedschap":"mag"};
-const ALLE=["start","uitleg","bibliotheek","gedeeld",...AGENTVIEWS];
+const ALLE=["start","maken","uitleg","bibliotheek","gedeeld",...AGENTVIEWS];
 function tekenNav(){
   $("#navAgents").innerHTML=AGENTS.map(a=>a===huidig?
     `<a href="#vragen" data-nav="vragen-kop" class="agentregel"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span>${a.publiek?`<span class="gedeeld-ic" title="Gedeeld in de Bibliotheek">${ic("wereld")}</span>`:""}</a>`+
@@ -341,9 +344,11 @@ function route(){
   $$("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   markeerNav();
   document.body.classList.toggle("is-termijn",!!huidig.termijn);
-  $("#balkProef").hidden=!AGENTVIEWS.includes(v)||v==="vragen"||!huidig.termijn;
-  $("#inhoud").classList.toggle("breed",v==="vragen"&&huidig.termijn&&document.body.classList.contains("techniek"));
+  $("#balkProef").hidden=!AGENTVIEWS.includes(v)||v==="vragen";
+  $("#inhoud").classList.toggle("breed",v==="vragen"&&document.body.classList.contains("techniek"));
   if(v==="vragen")tekenVraag();
+  if(v==="maken")tekenMaken();
+  if(v==="proefzaken")tekenControle();
   if(v==="start"){tekenTegels();tekenStartBieb()}
   if(v==="bibliotheek")tekenBieb();
   if(v==="gedeeld")tekenGedeeld();
@@ -399,11 +404,11 @@ function tekenTegels(){
   const tu=testUit.filter(u=>u&&u.ok).length,alles=tu===S.tests.length;
   const getest=testUit.some(Boolean);
   $("#tegels").innerHTML=AGENTS.map(a=>`<a class="tegel" href="#vragen" data-kies="${a.id}"><span class="ikoon ${a.kleur}">${ic(a.svg)}</span><b>${esc(a.naam)}</b><p>${esc(a.kort)}</p>
-    <span class="st">${a.termijn?(getest?`<span class="bol ${alles?"groen":"oranje"}"></span>${tu} van ${S.tests.length} proefzaken goed`:`<span class="bol"></span>Proefzaken nog niet gedraaid`):a.herkomst?`<span class="bol"></span>Overgenomen uit de Bibliotheek`:`<span class="bol"></span>Concept, nog niet getest`}${a.publiek?` · <span class="gedeeld-tekst">${ic("wereld")}gedeeld</span>`:""}</span></a>`).join("")+
-    `<button type="button" class="tegel tegel-nieuw" id="tegelNieuw"><span class="ikoon">${ic("plus")}</span><b>Nieuwe agent</b><p>Beschrijf hieronder wat hij moet doen, of kies een model.</p></button>`;
-  $("#tegelNieuw").addEventListener("click",()=>{$("#startVraag").focus()});
-  if(!$("#modellenKop")){
-    const kop=document.createElement("div");kop.className="groep-kop";kop.id="modellenKop";kop.textContent="Of begin met een model";
+    <span class="st">${a.termijn?(getest?`<span class="bol ${alles?"groen":"oranje"}"></span>${tu} van ${S.tests.length} proefzaken goed`:`<span class="bol"></span>Proefzaken nog niet gedraaid`):a.herkomst?`<span class="bol"></span>Overgenomen uit de Bibliotheek`:(a.proefzaken||[]).length?`<span class="bol"></span>${a.proefzaken.length} ${a.proefzaken.length===1?"proefzaak":"proefzaken"}, versie ${a.versie}`:`<span class="bol"></span>Nog niet uitgeprobeerd`}${a.publiek?` · <span class="gedeeld-tekst">${ic("wereld")}gedeeld</span>`:""}</span></a>`).join("")+
+    `<button type="button" class="tegel tegel-nieuw" id="tegelNieuw"><span class="ikoon">${ic("plus")}</span><b>Nieuwe agent</b><p>Vertel wat je wilt uitbesteden. De Junior maakt hem voor je.</p></button>`;
+  $("#tegelNieuw").addEventListener("click",()=>{$("#startVraag").focus();$("#startVraag").scrollIntoView({block:"center"})});
+  if(false){
+    const kop=document.createElement("div");kop.className="groep-kop";kop.id="modellenKop";kop.textContent="Of begin met een kant-en-klaar model";
     const g=document.createElement("div");g.className="groep met-ic";g.id="modellen";
     g.innerHTML=MODELLEN.map((m,i)=>`<button type="button" class="rij" data-model-i="${i}"><span class="ikoon ${m.kleur}">${ic(m.svg)}</span><span class="tekst">${m.naam}<small>${m.kort}</small></span>${ic("chev","chev")}</button>`).join("");
     const voet=document.createElement("p");voet.className="groep-voet";voet.textContent="Een model is een agent die al half af is. Jij past de instructie en de regels aan je praktijk aan.";
@@ -411,14 +416,11 @@ function tekenTegels(){
     g.addEventListener("click",e=>{const b=e.target.closest("[data-model-i]");if(!b)return;const a=nieuweAgent(MODELLEN[+b.dataset.modelI]);a.nieuw=true;melding(`${a.naam} staat onder Je agents`);kies(a.id,"instructie")});
   }
 }
-$("#tegels").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,a.dataset.kies==="termijn"||AGENTS.find(x=>x.id===a.dataset.kies)?.termijn?"vragen":"overzicht")}});
+$("#tegels").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,"vragen")}});
 $("#startVraag").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#startForm").requestSubmit()}});
 $$("[data-vul]").forEach(b=>b.addEventListener("click",()=>{$("#startVraag").value=b.dataset.vul;$("#startVraag").focus()}));
-$("#startForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("#startVraag").value.trim();if(!v){$("#startVraag").focus();melding("Beschrijf eerst kort wat je agent moet doen");return}
-  const k=e.target.querySelector("button");k.disabled=true;k.textContent="Bezig…";await wacht(900);k.disabled=false;k.textContent="Maak een opzet";
-  if(/hoger beroep|appeltermijn/i.test(v)){melding("Daarvoor heb je de Termijnbewaker al");kies("termijn","vragen");return}
-  const a=nieuweAgent(opzetVan(v));a.nieuw=true;$("#startVraag").value="";
-  melding(`${a.naam} staat onder Je agents in de zijbalk`);kies(a.id,"instructie")});
+$("#startForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#startVraag").value.trim();if(!v){$("#startVraag").focus();melding("Vertel eerst kort wat je wilt uitbesteden");return}
+  $("#startVraag").value="";begin(v)});
 function tekenStartBieb(){
   $("#startBieb").innerHTML=[...BIEB].sort((a,b)=>likes(b)-likes(a)).slice(0,3).map(b=>`<a class="rij" href="#gedeeld:${b.id}"><span class="ikoon ${b.kleur}">${ic(b.svg)}</span><span class="tekst">${esc(b.naam)}<small>${esc(b.gebied)}</small></span><span class="waarde hartjes">${ic("hart")}${likes(b)}</span>${ic("chev","chev")}</a>`).join("");
 }
@@ -426,6 +428,7 @@ function tekenStartBieb(){
 /* ===== overzicht ===== */
 function tekenOverzicht(){
   $("#ovNaam").textContent=huidig.naam;$("#ovOmschr").textContent=huidig.omschrijving;
+  $("#ovWerkkaart").innerHTML=huidig.werkkaart?werkkaartHtml(huidig):"";
   const h=$("#ovHerkomst");h.hidden=!huidig.herkomst;if(huidig.herkomst)h.innerHTML=`${ic("kopie")} Overgenomen uit de Bibliotheek: ${esc(huidig.herkomst.naam)}`;
   $("#ovInstr").textContent=`${huidig.artikelen.length} onderdelen`;
   $("#ovDelenSub").textContent=huidig.publiek?`In de Bibliotheek sinds ${datum(huidig.publiek.datum,false)}`:"Nog niet in de Bibliotheek";
@@ -504,12 +507,13 @@ function stand(){
   $("#ovModel").textContent=S.model==="online"?"Claude":"EuroLLM";$("#ovModelSub").textContent=S.model==="online"?"Bij Anthropic, via internet":"Op je eigen laptop";
   const g=testUit.filter(u=>u&&u.ok).length,t=S.tests.length,alles=g===t;
   $("#ovVersie").textContent=huidig.versie;
+  $("#ovProefLabel").textContent=huidig.termijn?"Proefzaken goed":"Proefzaken";
   if(huidig.termijn){
     const niets=ECHT&&!testUit.some(Boolean);$("#ovProef").textContent=niets?"–":`${g} van ${t}`;$("#ovProefLink").textContent=niets?"nog niet getoetst":"goed";$("#ovGewijzigd").textContent=`gewijzigd op ${S.versie>3?"30":"26"} november`;
     $("#ovVoorstel").hidden=ECHT?!testUit.some(u=>u&&!u.ok):alles;
     if(ECHT){const mis=testUit.filter(u=>u&&!u.ok).length;$("#ovVoorstel p").innerHTML=`<b>${mis} ${mis===1?"proefzaak gaat":"proefzaken gaan"} mis.</b> Bekijk wat de agent antwoordde.`}
-  }else{$("#ovProef").textContent="–";$("#ovProefLink").textContent="nog geen proefzaken";$("#ovGewijzigd").textContent=huidig.herkomst?"overgenomen":"eerste opzet";$("#ovVoorstel").hidden=true}
-  const nv=$("#navStand");if(nv){const getest=testUit.some(Boolean);nv.textContent=getest?`${g}/${t}`:"";nv.className="navstand"+(getest?(alles?" ok":" mis"):"");nv.title=getest?`${g} van ${t} proefzaken goed`:""}
+  }else{const n=(huidig.proefzaken||[]).length;$("#ovProef").textContent=n?String(n):"–";$("#ovProefLink").textContent=n?(n===1?"proefzaak":"proefzaken"):"nog geen proefzaken";$("#ovGewijzigd").textContent=huidig.herkomst?"overgenomen":huidig.versie>1?"aangepast na je opmerkingen":"eerste versie";$("#ovVoorstel").hidden=true}
+  const nv=$("#navStand");if(nv&&huidig.termijn){const getest=testUit.some(Boolean);nv.textContent=getest?`${g}/${t}`:"";nv.className="navstand"+(getest?(alles?" ok":" mis"):"");nv.title=getest?`${g} van ${t} proefzaken goed`:""}
   $("#pzUitslag").textContent=ECHT&&!testUit.some(Boolean)?"Nog niet getoetst":`${g} van ${t} goed`;
   const omtrek=119.4;$("#ringVoor").style.strokeDashoffset=omtrek*(1-g/t);$("#ringVoor").style.stroke=alles?"var(--groen-vul)":"var(--oranje-vul)";
 }
@@ -636,10 +640,21 @@ const ART339="De termijn voor het instellen van hoger beroep is drie maanden, te
 
 /* ===== vraag stellen: formulier, en het antwoord bovenaan ===== */
 let vrEigen=false,vrSoort="gewoon";
+let vrVoor=null,vrVolgende=null;
 function tekenVraag(){
-  const t=!!huidig.termijn;$("#startLbl").textContent=loopt?"Bezig…":t?`Vraag het de ${huidig.naam}`:"Start";
-  $("#vrSub").textContent=t?"Vul de datum van het vonnis in. Je krijgt de laatste dag om hoger beroep in te stellen, met het wetsartikel erbij.":"Geef de agent een taak en volg wat hij doet.";
+  const t=!!huidig.termijn;
+  if(vrVoor!==huidig.id){vrVoor=huidig.id;
+    if(!loopt){$("#uitkomst").hidden=true;$("#hoeKwam").hidden=true;$("#tijdlijn").innerHTML=""}
+    vrEigen=!t;$("#vrEigen").hidden=!vrEigen;$("#vrVelden").hidden=vrEigen;$("#vrDatum").required=!vrEigen;$("#vrWissel").textContent="Liever zelf je vraag typen";
+    if(!t)$("#taak").value=huidig.voorbeeldvraag||"";
+  }
+  if(vrVolgende!=null){$("#taak").value=vrVolgende;vrVolgende=null;
+    if(t&&!vrEigen){vrEigen=true;$("#vrEigen").hidden=false;$("#vrVelden").hidden=true;$("#vrDatum").required=false;$("#vrWissel").textContent="Terug naar het formulier"}}
+  $("#taak").classList.add("schrijf");$("#taak").placeholder=t?"":"Typ je vraag. Plak er gerust een stuk tekst bij, zonder echte cliëntgegevens.";
+  if(!loopt)$("#startLbl").textContent=`Vraag het de ${huidig.naam}`;
+  $("#vrSub").textContent=t?"Vul de datum van het vonnis in. Je krijgt de laatste dag om hoger beroep in te stellen, met het wetsartikel erbij.":huidig.omschrijving||"Typ je vraag. Je ziet wat hij doet en krijgt het antwoord met bronnen.";
   if(!ECHT&&vrSoort!=="gewoon"){vrSoort="gewoon";$$("#vrSoort button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.soort==="gewoon")))}
+  requestAnimationFrame(groei);
 }
 function vraagTekst(){const d=$("#vrDatum").value;
   return `Het vonnis is gewezen op ${d?datum(d,false):"een onbekende datum"}${vrSoort==="kg"?" in kort geding":""}. Tot en met welke dag kan hoger beroep worden ingesteld?${$("#vrMail").checked?" Zet ook een korte e-mail aan de cliënt klaar.":""}`}
@@ -664,14 +679,14 @@ function toonAntwoord({html="",tekst="",fout="",vonnis=null,laatste=null,prijs=n
   u.innerHTML=(groot?`<div class="uitkomst-kop"><span>Laatste dag om hoger beroep in te stellen</span><b>${datum(groot)}</b></div>`:"")
     +(fout?`<p class="tl-fout">${esc(fout)}</p>`:"")
     +(html?`<div class="uitkomst-tekst">${html}</div>`:"")
-    +`<p class="uitkomst-voet">${voet?voet+". ":""}${/controleer/i.test(tekst+html)?"":"Controleer de termijn zelf voordat je erop vertrouwt."}</p>`;
+    +`<p class="uitkomst-voet">${voet?voet+". ":""}${/controleer/i.test(tekst+html)?"":huidig.termijn?"Controleer de termijn zelf voordat je erop vertrouwt.":"Controleer het antwoord zelf voordat je erop vertrouwt."}</p>`;
   $("#hoeSam").textContent=acties?`Zo kwam hij erop (${acties} ${acties===1?"stap":"stappen"})`:"Zo kwam hij erop";
   $("#hoeKwam").open=houdOpen;
   u.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"});
 }
 
 async function draai(){
-  if(loopt||!huidig.termijn)return;if(ECHT)return draaiEcht();loopt=true;const knop=$("#startKnop");knopBezig(true);
+  if(loopt)return;if(ECHT)return draaiEcht(huidig);if(!huidig.termijn){melding("In de voorbeeldversie werkt alleen de Termijnbewaker");return}loopt=true;const knop=$("#startKnop");knopBezig(true);
   $("#tijdlijn").innerHTML="";$("#leeg").hidden=true;$$(".lusring path").forEach(p=>p.classList.toggle("af",false));ronde=0;parafen=0;$("#cParaaf").textContent="0";berichten=[];$("#logboek").innerHTML="";
   t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);toonBezig();
   const taak=$("#taak").value.trim(),mail=termijnAgent().tools.find(t=>t.id==="mail"),metMail=mail.aan&&/e-?mail/i.test(taak);
@@ -750,10 +765,11 @@ async function laadStatus(){
 function zetModus(){
   document.body.classList.toggle("echt",ECHT);
   $$("[data-modus]").forEach(m=>{m.classList.toggle("echt",ECHT);m.innerHTML=ECHT
-    ?`<span class="bol"></span><span><b>Echte agent.</b> Claude Opus 5.5 denkt, de wettekst komt van wetten.overheid.nl en termijnen worden met code berekend. Gebruik geen echte cliëntgegevens.</span>`
-    :`<span class="bol"></span><span><b>Voorbeeld.</b> De stappen hieronder zijn nagespeeld. Zodra er een API-sleutel is ingesteld, werkt de agent echt.</span>`});
+    ?`<span class="bol"></span><span><b>Echte agent.</b> Claude denkt mee; wetteksten komen van wetten.overheid.nl en uitspraken van rechtspraak.nl. Gebruik geen echte cliëntgegevens.</span>`
+    :`<span class="bol"></span><span><b>Voorbeeld.</b> De stappen zijn nagespeeld en alleen de Termijnbewaker doet iets. Zodra er een API-sleutel is ingesteld, werkt elke agent echt.</span>`});
   if(!ECHT)return;
-  S.reken=rekenV4;const t=termijnAgent().tools.find(x=>x.id==="termijn");
+  S.reken=rekenV4;TOOLS.termijn.tekst="Rekent een termijn uit en schuift de laatste dag door bij een zaterdag, zondag, feestdag of Goede Vrijdag (Algemene termijnenwet).";
+  AGENTS.forEach(a=>{const x=a.tools.find(y=>y.id==="termijn");if(x)x.tekst=TOOLS.termijn.tekst});const t=termijnAgent().tools.find(x=>x.id==="termijn");
   t.tekst="Rekent een termijn uit en schuift de laatste dag door bij een zaterdag, zondag, feestdag of Goede Vrijdag (Algemene termijnenwet).";
   testUit=[];S.register=[];$("#pzVoorstel").innerHTML="";$("#pzSub").textContent="Nog niet gedraaid met de echte agent";
   $("#registerVoet").textContent="Taken uit dit venster. Ze worden nog niet bewaard: herlaad je de pagina, dan is het register leeg.";
@@ -832,8 +848,7 @@ async function vraagParaafEcht(id,blok){
   log(mag?"paraaf gegeven":"geen paraaf");return mag;
 }
 
-async function draaiEcht(){
-  const agent=termijnAgent();
+async function draaiEcht(agent=huidig){
   loopt=true;knopBezig(true);
   $("#tijdlijn").innerHTML="";$("#leeg").hidden=true;$$(".lusring path").forEach(p=>p.classList.remove("af","aan","wacht"));ronde=0;parafen=0;$("#cParaaf").textContent="0";berichten=[];$("#logboek").innerHTML="";
   t0=performance.now();clearInterval(klok);klok=setInterval(()=>$("#cTijd").textContent=tijd(),100);toonBezig();
@@ -886,11 +901,134 @@ async function draaiEcht(){
   clearInterval(klok);$("#cTijd").textContent=tijd();loopt=false;knopBezig(false);
   toonAntwoord({tekst:antwoord,fout:foutTekst,vonnis:vonnisVan(taak),laatste:antwoord?laatsteDag:null,prijs:antwoord?prijs:null,acties:stappen.length,sec:((performance.now()-t0)/1000).toFixed(0),houdOpen:parafen>0,
     html:antwoord?opmaak(antwoord)+`<p class="verbruik tech">${(verbruik.input_tokens||0)+(verbruik.cache_read_input_tokens||0)+(verbruik.cache_creation_input_tokens||0)} tokens gelezen, ${verbruik.output_tokens||0} geschreven, ongeveer ${euroTekst(prijs)} (prijzen van Anthropic voor Opus 5.5)</p>`:""});
-  const d=datumsIn(antwoord)[0];
-  S.register.unshift({datum:"Vandaag",taak:taak.length>80?taak.slice(0,78)+"…":taak,uitkomst:d?datum(d):(foutTekst?"geen antwoord":"zie antwoord"),opm:foutTekst?"Gestopt":parafen?"Paraaf gevraagd":`${ronde} rondes`,fout:!!foutTekst,
+  if(antwoord)toonOordeel(agent,taak,antwoord);
+  const d=agent.termijn?(laatsteDag||datumsIn(antwoord)[0]):null,kortAntw=antwoord.replace(/[*#]/g,"").replace(/\s+/g," ").trim();
+  regVan(agent).unshift({datum:"Vandaag",taak:taak.length>80?taak.slice(0,78)+"…":taak,uitkomst:d?datum(d):(foutTekst?"geen antwoord":esc(kortAntw.length>90?kortAntw.slice(0,88)+"…":kortAntw)),opm:foutTekst?"Gestopt":parafen?"Paraaf gevraagd":`${stappen.length} ${stappen.length===1?"stap":"stappen"}`,fout:!!foutTekst,
     stappen:[...stappen,foutTekst?foutTekst:"Antwoordde."]});
   tekenRegister();
 }
+
+/* ===== nieuwe agent maken: beschrijven, vragen, uitproberen ===== */
+const KOPPEN={rol:"Rol",taak:"Taak",werkwijze:"Werkwijze",grenzen:"Grenzen",antwoord:"Antwoord"};
+function onderdelenVan(a){const o={};Object.entries(KOPPEN).forEach(([k,kop])=>{const x=a.artikelen.find(y=>y.kop.toLowerCase()===kop.toLowerCase());o[k]=x?x.leden.filter(Boolean):[]});return o}
+function artikelenVan(o){return Object.entries(KOPPEN).map(([k,kop])=>ART(kop,...(Array.isArray(o[k])?o[k]:[]).filter(Boolean)))}
+const BRON={wet:"wetten.overheid.nl",uitspraken:"rechtspraak.nl",termijn:"rekent termijnen uit",mail:"zet concept-e-mails klaar"};
+function werkkaartHtml(a){
+  const w=a.werkkaart||{},aan=a.tools.filter(t=>t.aan).map(t=>BRON[t.id]).filter(Boolean);
+  return `<div class="werkkaart"><div class="wk-kop"><span class="ikoon ${a.kleur}">${ic(a.svg)}</span><div><b>${esc(a.naam)}</b><span>${esc(a.omschrijving||"")}</span></div></div>
+    <dl class="wk-rijen">
+      <div><dt>Jij geeft</dt><dd>${esc(w.jij_geeft||"Je vraag")}</dd></div>
+      <div><dt>Hij doet</dt><dd><ol>${(w.hij_doet||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></dd></div>
+      <div><dt>Jij krijgt</dt><dd>${esc(w.jij_krijgt||"Een antwoord met bronnen")}</dd></div>
+      <div><dt>Hij wacht op jou</dt><dd>${esc(w.wacht_op_jou||"Voordat hij iets klaarzet")}. Versturen doet hij nooit.</dd></div>
+      ${aan.length?`<div><dt>Hij gebruikt</dt><dd>${esc(aan.join(", "))}</dd></div>`:""}
+    </dl>${a.kanNogNiet?`<p class="wk-let">${ic("info")}<span><b>Nog niet mogelijk.</b> ${esc(a.kanNogNiet)}</span></p>`:""}</div>`;
+}
+function agentVanSpec(sp,tekst){
+  const a={id:"a"+Date.now().toString(36),termijn:false,naam:sp.naam||"Nieuwe agent",omschrijving:sp.omschrijving||"",kort:sp.kort||"",kleur:sp.kleur||"i-paars",svg:IC[sp.icoon]?sp.icoon:"persoon",
+    artikelen:artikelenVan(sp.onderdelen||{}),versie:1,publiek:null,herkomst:null,beschrijving:tekst,
+    werkkaart:sp.werkkaart||null,voorbeeldvraag:sp.voorbeeldvraag||"",kanNogNiet:sp.kan_nog_niet||"",proefzaken:[],register:[],
+    tools:ECHT_TOOLS.map(id=>maakTool(id,(sp.gereedschap||[]).includes(id),id!=="mail"))};
+  AGENTS.push(a);bewaar();return a;
+}
+async function bouwApi(fase,data){
+  if(!toegangscode)await vraagCodeHier();
+  try{return (await api("/api/bouw",{code:toegangscode,fase,...data})).uitkomst}
+  catch(e){if(e.code==="code"){toegangscode="";try{localStorage.removeItem("junior-code")}catch(x){}melding("De toegangscode klopt niet");await vraagCodeHier();return bouwApi(fase,data)}throw e}
+}
+// zonder API-sleutel: vaste vragen en een sjabloon, zodat de route te zien is
+function lokaleVragen(t){return {begrip:"Je wilt een agent die dit voor je doet: "+t.replace(/[.!?]+$/,"")+".",opmerking:"",vragen:[
+  {vraag:"Wat geef je hem mee als je hem iets vraagt?",opties:["Een datum","Een stuk tekst dat ik plak","Een wetsartikel of ECLI-nummer","Alleen een vraag"],meerdere:true},
+  {vraag:"Wat wil je terugkrijgen?",opties:["Eén datum of uitkomst","Een lijst met wat niet klopt","Een kort overzicht met bronnen"],meerdere:false},
+  {vraag:"Moet hij ook iets voor je klaarzetten?",opties:["Nee","Een concept-e-mail aan de cliënt"],meerdere:false}]}}
+function lokaleSpec(t,antw){const m=opzetVan(t),on=onderdelenVan({artikelen:m.artikelen});
+  return {naam:m.naam,kort:m.kort,omschrijving:m.omschrijving,icoon:m.svg,kleur:m.kleur,onderdelen:on,gereedschap:m.tools.filter(x=>ECHT_TOOLS.includes(x)),
+    werkkaart:{jij_geeft:(antw[0]&&antw[0].antwoord)||"Je vraag",hij_doet:on.werkwijze.slice(0,3),jij_krijgt:(antw[1]&&antw[1].antwoord)||on.antwoord[0]||"Een antwoord met bronnen",wacht_op_jou:"Voordat hij iets klaarzet"},
+    voorbeeldvraag:"",kan_nog_niet:"Dit is de voorbeeldversie: de agent is uit een sjabloon gemaakt. Met een API-sleutel maakt De Junior hem echt."}}
+
+let mk={tekst:"",fase:"begin",bezig:false,antw:[]};
+function begin(tekst){mk={tekst,fase:"begin",bezig:false,antw:[]};$("#mkVragen").hidden=true;$("#mkKlaar").hidden=true;
+  if(location.hash==="#maken")tekenMaken();else location.hash="maken";stapVragen()}
+function zetMaakStap(){const n=mk.fase==="begin"?1:mk.fase.startsWith("vragen")?2:3;$$("#maakStappen li").forEach(li=>{const s=+li.dataset.s;li.className=s<n?"klaar":s===n?"aan":""})}
+function tekenMaken(){if(document.activeElement!==$("#mkTekst"))$("#mkTekst").value=mk.tekst;$("#mkTekst").classList.add("schrijf");zetMaakStap();requestAnimationFrame(groei)}
+const laadZin=t=>`<p class="bezig-tekst"><span class="draaier" aria-hidden="true"></span>${t}</p>`;
+const foutBlok=(t,wat)=>`<p class="tl-fout">${esc(t)}</p><div class="acties"><button type="button" class="knop klein" data-mk-opnieuw="${wat}">Probeer opnieuw</button></div>`;
+$("#mkBeschrijf").addEventListener("submit",e=>{e.preventDefault();const v=$("#mkTekst").value.trim();if(!v){$("#mkTekst").focus();melding("Vertel eerst kort wat je wilt uitbesteden");return}mk.tekst=v;stapVragen()});
+$("#mkTekst").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#mkBeschrijf").requestSubmit()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mk-opnieuw]");if(!b)return;if(b.dataset.mkOpnieuw==="vragen")stapVragen();else stapMaak(mk.antw)});
+async function stapVragen(){
+  if(mk.bezig||!mk.tekst)return;mk.bezig=true;mk.fase="vragen-laden";zetMaakStap();
+  $("#mkKlaar").hidden=true;const box=$("#mkVragen");box.hidden=false;
+  $("#mkVragenInh").innerHTML=laadZin("De Junior leest je beschrijving en bedenkt een paar vragen…");
+  requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}));
+  try{const r=ECHT?await bouwApi("vragen",{beschrijving:mk.tekst}):(await wacht(700),lokaleVragen(mk.tekst));mk.fase="vragen";toonMaakVragen(r)}
+  catch(e){mk.fase="begin";$("#mkVragenInh").innerHTML=foutBlok(e.message,"vragen")}
+  finally{mk.bezig=false;zetMaakStap()}
+}
+function toonMaakVragen(r){
+  const vr=(r.vragen||[]).slice(0,4);
+  $("#mkVragenInh").innerHTML=`<p class="mk-begrip">${esc(r.begrip||"")}</p>${r.opmerking?`<p class="wk-let">${ic("info")}<span>${esc(r.opmerking)}</span></p>`:""}
+    <form id="mkVragenForm">${vr.map((q,i)=>`<fieldset class="mk-vraag" data-q="${i}"><legend>${esc(q.vraag)}</legend><div class="groep">
+      ${(q.opties||[]).map(o=>`<label class="rij keus"><input type="${q.meerdere?"checkbox":"radio"}" name="q${i}" value="${esc(o)}"><span class="tekst">${esc(o)}</span></label>`).join("")}
+      <label class="rij keus anders"><span class="tekst l2">Anders</span><input type="text" name="a${i}" placeholder="Typ je eigen antwoord" autocomplete="off"></label></div>
+      ${q.meerdere?'<p class="groep-voet">Je mag er meer aanvinken.</p>':""}</fieldset>`).join("")}
+    <div class="acties"><span class="l2 klein">Twijfel je? Sla een vraag gerust over.</span><button class="knop" type="submit">Maak mijn agent</button></div></form>`;
+  $("#mkVragenForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+    const antw=vr.map((q,i)=>{const gekozen=[...f.querySelectorAll(`[name="q${i}"]:checked`)].map(x=>x.value),eigen=f.querySelector(`[name="a${i}"]`).value.trim();
+      return {vraag:q.vraag,antwoord:[...gekozen,eigen].filter(Boolean).join("; ")}}).filter(x=>x.antwoord);
+    stapMaak(antw)});
+}
+async function stapMaak(antw){
+  if(mk.bezig)return;mk.bezig=true;mk.antw=antw;mk.fase="maak-laden";zetMaakStap();
+  const box=$("#mkKlaar");box.hidden=false;$("#mkKlaarKop").textContent="Je agent wordt gemaakt";
+  $("#mkKlaarInh").innerHTML=laadZin("De Junior schrijft de instructie en kiest wat hij mag opzoeken. Dit duurt meestal 15 tot 30 seconden.");
+  requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}));
+  try{
+    const sp=ECHT?await bouwApi("maak",{beschrijving:mk.tekst,antwoorden:antw}):(await wacht(900),lokaleSpec(mk.tekst,antw));
+    const a=agentVanSpec(sp,mk.tekst);mk.fase="klaar";huidig=a;tekenAgent();
+    $("#mkKlaarKop").textContent="Je agent staat klaar";
+    $("#mkKlaarInh").innerHTML=werkkaartHtml(a)+`<div class="acties"><a class="platknop" href="#instructie">Bekijk wat hij precies meekrijgt</a><a class="knop" href="#vragen">${ic("play")}Probeer hem uit</a></div>`;
+    melding(`${a.naam} staat onder Je agents`);
+  }catch(e){mk.fase="vragen";$("#mkKlaarInh").innerHTML=foutBlok(e.message,"maak")}
+  finally{mk.bezig=false;zetMaakStap()}
+}
+
+/* ===== na een antwoord: klopt het? zo niet, in één zin verbeteren ===== */
+function toonOordeel(agent,taak,antwoord){
+  const d=document.createElement("div");d.className="oordeel";$("#uitkomst").appendChild(d);
+  const vraagRij=()=>{d.innerHTML=`<span>Klopt dit antwoord?</span><div class="oordeel-knoppen"><button type="button" class="knop klein zacht" data-oo="ja">Ja</button><button type="button" class="knop klein zacht" data-oo="nee">Nee, het moet anders</button></div>`;d.className="oordeel"};
+  vraagRij();
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-oo]");if(!b)return;const w=b.dataset.oo;
+    if(w==="ja"){d.innerHTML='<p class="oordeel-ok">Fijn. Dan blijft hij zo.</p>';return}
+    if(w==="terug")return vraagRij();
+    if(w==="opnieuw"){vrVolgende=taak;tekenVraag();$("#vraagKaart").requestSubmit();return}
+    if(w==="nee"){d.className="oordeel open";d.innerHTML=`<form class="verbeter"><label for="vbTekst">Wat moet er anders? Zeg het zoals je het een stagiair zou zeggen.</label>
+      <textarea id="vbTekst" class="schrijf" rows="2" placeholder="Bijvoorbeeld: noem ook tot wanneer cassatie kan"></textarea>
+      <div class="acties"><button type="button" class="platknop" data-oo="terug">Annuleer</button><button class="knop klein" type="submit">Pas de agent aan</button></div></form>`;$("#vbTekst").focus()}
+  });
+  d.addEventListener("submit",async e=>{e.preventDefault();const fb=$("#vbTekst").value.trim();if(!fb){$("#vbTekst").focus();return}
+    d.innerHTML=laadZin("De Junior past je agent aan…");
+    try{
+      const r=ECHT?await bouwApi("verbeter",{naam:agent.naam,onderdelen:onderdelenVan(agent),vraag:taak,antwoord,feedback:fb})
+        :{onderdelen:onderdelenVan(agent),wat_veranderd:"In de voorbeeldversie past De Junior de agent nog niet echt aan.",proefzaak:{vraag:taak.slice(0,140),goed:fb}};
+      if(ECHT){agent.artikelen=artikelenVan(r.onderdelen);agent.versie=(agent.versie||1)+1}
+      (agent.proefzaken||(agent.proefzaken=[])).unshift({vraag:r.proefzaak.vraag,volledig:taak,goed:r.proefzaak.goed,datum:vandaag(),versie:agent.versie});
+      bewaar();tekenAgent();
+      d.innerHTML=`<p class="oordeel-ok"><b>${esc(r.wat_veranderd)}</b></p><p class="l2 klein">De vraag staat nu als proefzaak bij Klopt het. Dit is versie ${agent.versie} van ${esc(agent.naam)}.</p>
+        <div class="acties"><a class="platknop" href="#instructie">Bekijk de instructie</a><button type="button" class="knop klein" data-oo="opnieuw">${ic("play")}Stel dezelfde vraag opnieuw</button></div>`;
+    }catch(x){d.innerHTML=`<p class="tl-fout">${esc(x.message)}</p><div class="acties"><button type="button" class="platknop" data-oo="nee">Probeer opnieuw</button></div>`}
+  });
+}
+
+/* ===== proefzaken uit eigen vragen ===== */
+function tekenControle(){
+  const lijst=huidig.proefzaken||[];
+  $("#czBlok").hidden=!!huidig.termijn&&!lijst.length;
+  $("#czKop").textContent=huidig.termijn?"Proefzaken uit je eigen vragen":"Je proefzaken";
+  $("#czLijst").innerHTML=lijst.length?lijst.map((z,i)=>`<div class="rij cz"><span class="tekst">${esc(z.vraag)}<small>Goed antwoord: ${esc(z.goed)}</small></span><button class="knop klein zacht" type="button" data-cz="${i}">Stel opnieuw</button></div>`).join("")
+    :'<div class="rij"><span class="tekst l2">Nog geen proefzaken. Stel hem een vraag. Zeg je dat het antwoord anders moet, dan komt die vraag hier te staan.</span></div>';
+}
+$("#czLijst").addEventListener("click",e=>{const b=e.target.closest("[data-cz]");if(!b)return;const z=huidig.proefzaken[+b.dataset.cz];vrVolgende=z.volledig||z.vraag;location.hash="vragen"});
 
 // Een proefzaak: dezelfde lus, zonder scherm, zonder e-mail. Het eerste datum-antwoord telt.
 async function proefzaakEcht(t){
@@ -927,12 +1065,14 @@ async function testAllesEcht(){
   melding(`${g} van ${S.tests.length} proefzaken goed`);
 }
 // de code wordt gevraagd op het scherm waar je bent
-function vraagCodeHier(){const vak=$("#codeVak");const sec=$(`[data-view="${huidigScherm}"]`);const m=sec&&sec.querySelector("[data-modus]");if(m)m.after(vak);return vraagCode()}
+function vraagCodeHier(){const vak=$("#codeVak");const sec=$(`[data-view="${huidigScherm}"]`);const plek=sec&&sec.querySelector("[data-codeplek]");const m=sec&&sec.querySelector("[data-modus]");if(plek)plek.after(vak);else if(m)m.after(vak);return vraagCode()}
 
 /* ===== register ===== */
+const regVan=a=>a.termijn?S.register:(a.register||(a.register=[]));
 function tekenRegister(){
-  if(!S.register.length){$("#register").innerHTML='<div class="rij"><span class="tekst l2">Nog geen taken. Geef de agent een taak bij Proefdraaien.</span></div>';return}
-  $("#register").innerHTML=S.register.map(r=>`<details><summary><span class="datum">${r.datum}</span><span class="tekst" style="flex:1;min-width:0">${esc(r.taak)}<small class="l2" style="display:block;font-size:13px">Antwoord: ${r.uitkomst}</small></span><span class="waarde" style="color:${r.fout?"var(--rood)":"var(--label2)"};font-size:13px">${r.opm}</span>${ic("chev","chev")}</summary>
+  const reg=regVan(huidig);
+  if(!reg.length){$("#register").innerHTML='<div class="rij"><span class="tekst l2">Nog geen vragen. Stel hem een vraag bij Vraag stellen.</span></div>';return}
+  $("#register").innerHTML=reg.map(r=>`<details><summary><span class="datum">${r.datum}</span><span class="tekst" style="flex:1;min-width:0">${esc(r.taak)}<small class="l2" style="display:block;font-size:13px">Antwoord: ${r.uitkomst}</small></span><span class="waarde" style="color:${r.fout?"var(--rood)":"var(--label2)"};font-size:13px">${r.opm}</span>${ic("chev","chev")}</summary>
     <ol>${r.stappen.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>`).join("");
   $$("#register .chev").forEach(c=>c.style.color="var(--label3)");
 }

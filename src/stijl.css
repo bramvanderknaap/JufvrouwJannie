@@ -526,3 +526,62 @@ body:not(.techniek) .proef{grid-template-columns:minmax(0,1fr)}
 .deelkop{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:40px 0 4px;scroll-margin-top:80px}
 .deeluitleg{font-size:14.5px;color:var(--label2);margin:0 0 14px;max-width:62ch}
 @media (max-width:860px){.uitslagkop{flex-wrap:wrap}.uitslagkop .tekst{min-width:180px}.uitslagkop .knop{width:100%}.uitkomst-kop b{font-size:25px}.vraagkaart .acties{flex-direction:column-reverse;align-items:stretch}.vraagkaart .knop{width:100%}}
+
+/* =========================================================
+   Nieuwe agent maken
+   ========================================================= */
+.maakstappen{list-style:none;margin:4px 0 20px;padding:0;display:flex;gap:8px;flex-wrap:wrap;counter-reset:ms}
+.maakstappen li{counter-increment:ms;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--label2);padding-right:10px}
+.maakstappen li::before{content:counter(ms);width:22px;height:22px;border-radius:50%;background:var(--vul);color:var(--label2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.maakstappen li+li{padding-left:22px;position:relative}
+.maakstappen li+li::after{content:"";position:absolute;left:0;top:50%;width:14px;border-top:1px solid var(--scheid)}
+.maakstappen li.aan{color:var(--label);font-weight:600}
+.maakstappen li.aan::before{background:var(--tint);color:var(--op-tint)}
+.maakstappen li.klaar::before{content:"✓";background:var(--groen-vul);color:#fff}
+.maakkaart{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px 20px;max-width:760px;margin-top:16px;animation:in .35s var(--veer) both}
+.mk-kop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mk-kop b{font-size:17px;font-weight:600;letter-spacing:-.014em}
+.mk-nr{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--op-tint);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.mk-veld{width:100%;border:0;background:var(--vul);border-radius:10px;padding:10px 12px;resize:none;outline:none;font-size:15.5px;line-height:1.5;min-height:80px;color:var(--label)}
+.maakkaart .acties,.oordeel .acties{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.maakkaart>form>.acties,#mkVragenForm>.acties{border-top:.5px solid var(--scheid);padding-top:12px}
+.mk-begrip{font-family:var(--serif);font-size:17px;line-height:1.5;margin-bottom:14px}
+.mk-vraag{border:0;margin:0 0 16px;padding:0;min-width:0}
+.mk-vraag legend{font-size:15px;font-weight:600;padding:0 4px 8px;letter-spacing:-.01em}
+.mk-vraag .groep{box-shadow:0 0 0 .5px var(--scheid);background:var(--bg)}
+.rij.keus{cursor:pointer;min-height:42px;padding-top:8px;padding-bottom:8px}
+.rij.keus input[type=radio],.rij.keus input[type=checkbox]{width:18px;height:18px;accent-color:var(--tint);margin:0;flex:none}
+.rij.keus.anders .tekst{flex:none;width:62px}
+.rij.keus.anders input{flex:1;min-width:0;border:0;background:var(--vul);border-radius:8px;padding:6px 10px;font-size:14.5px;color:var(--label)}
+
+.werkkaart{border-radius:12px;box-shadow:0 0 0 .5px var(--scheid);background:var(--bg);overflow:hidden}
+#ovWerkkaart .werkkaart{background:var(--vlak);box-shadow:var(--schaduw);margin-bottom:16px}
+.wk-kop{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:.5px solid var(--scheid)}
+.wk-kop .ikoon{width:36px;height:36px;border-radius:9px}
+.wk-kop b{display:block;font-size:17px;font-weight:600;letter-spacing:-.014em}
+.wk-kop div>span{display:block;font-size:14px;color:var(--label2);margin-top:1px}
+#ovWerkkaart .wk-kop{display:none}
+.wk-rijen{margin:0}
+.wk-rijen>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 16px}
+.wk-rijen>div+div{border-top:.5px solid var(--scheid)}
+.wk-rijen dt{font-size:13.5px;font-weight:600;color:var(--label2)}
+.wk-rijen dd{margin:0;font-size:15px}
+.wk-rijen ol{margin:0;padding-left:18px}
+.wk-rijen li+li{margin-top:2px}
+.wk-let{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--label2);padding:10px 16px;border-top:.5px solid var(--scheid)}
+.mk-begrip+.wk-let{border:0;padding:0 0 14px}
+.wk-let svg.ic{width:16px;height:16px;margin-top:2px;color:var(--oranje)}
+.wk-let b{color:var(--label);font-weight:600}
+
+.oordeel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:.5px solid var(--scheid)}
+.oordeel>span{font-weight:600;font-size:15px}
+.oordeel-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+.oordeel.open,.oordeel:has(.oordeel-ok),.oordeel:has(.bezig-tekst),.oordeel:has(.tl-fout){display:block}
+.oordeel-ok{font-size:15px}
+.verbeter label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.verbeter textarea{width:100%;border:0;background:var(--vul);border-radius:10px;padding:10px 12px;resize:none;outline:none;font-size:15px;line-height:1.5;min-height:64px;color:var(--label)}
+.rij.cz .tekst{white-space:normal}
+@media (max-width:860px){.wk-rijen>div{grid-template-columns:minmax(0,1fr);gap:2px}.maakkaart{padding:16px}}
+.vraagkaart .acties .knop{margin-left:auto}
+
+@media (max-width:860px){.maakstappen{gap:4px 12px}.maakstappen li+li{padding-left:0}.maakstappen li+li::after{display:none}}
