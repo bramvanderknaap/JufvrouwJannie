@@ -585,3 +585,16 @@ body:not(.techniek) .proef{grid-template-columns:minmax(0,1fr)}
 .vraagkaart .acties .knop{margin-left:auto}
 
 @media (max-width:860px){.maakstappen{gap:4px 12px}.maakstappen li+li{padding-left:0}.maakstappen li+li::after{display:none}}
+
+/* Afgeronde stappen ingeklapt */
+.mk-wijzig{margin-left:auto;font-size:14px}
+.maakkaart:not(.dicht) .mk-wijzig,.maakkaart:not(.dicht) .mk-samen{display:none}
+.maakkaart.dicht{padding-bottom:16px}
+.maakkaart.dicht .mk-kop{margin-bottom:6px}
+.maakkaart.dicht>textarea,.maakkaart.dicht>.acties,.maakkaart.dicht #mkVragenInh{display:none}
+.mk-samen{color:var(--label2);font-size:14.5px;line-height:1.5;padding-left:34px;white-space:pre-line}
+.mk-samen dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.mk-samen dt{color:var(--label2)}
+.mk-samen dd{margin:0 0 6px;color:var(--label)}
+.mk-samen dd:last-child{margin-bottom:0}
+@media (max-width:860px){.mk-samen{padding-left:0}}

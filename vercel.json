@@ -31,9 +31,6 @@
     },
     "api/bouw.js": {
       "maxDuration": 60
-    },
-    "api/proefbouw.js": {
-      "maxDuration": 60
     }
   }
 }

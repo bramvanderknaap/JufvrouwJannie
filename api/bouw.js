@@ -95,7 +95,7 @@ const SCHEMA = {
 };
 
 const OPDRACHT = {
-  vragen: `Een advocaat beschrijft een taak die hij of zij wil uitbesteden aan een agent. Stel twee of drie vervolgvragen die je echt nodig hebt om de agent goed te maken, bijvoorbeeld wat de advocaat meegeeft, wat er terug moet komen, of hij iets moet klaarzetten (zoals een concept-e-mail), en wat hij moet doen als er gegevens ontbreken. Vraag niet wat je redelijkerwijs kunt aannemen. Geef bij elke vraag twee tot vier korte antwoorden om aan te klikken; de advocaat kan ook zelf iets typen.`,
+  vragen: `Een advocaat beschrijft een taak die hij of zij wil uitbesteden aan een agent. Stel twee of drie vervolgvragen die je echt nodig hebt om de agent goed te maken, bijvoorbeeld wat de advocaat meegeeft, wat er terug moet komen, of hij iets moet klaarzetten (zoals een concept-e-mail), en wat hij moet doen als er gegevens ontbreken. Vraag niet wat je redelijkerwijs kunt aannemen. Houd elke vraag kort (hooguit vijftien woorden) en elk antwoord hooguit acht woorden. Geef bij elke vraag twee tot vier antwoorden om aan te klikken; de advocaat kan ook zelf iets typen.`,
   maak: `Maak de agent op basis van de beschrijving en de antwoorden van de advocaat.
 Regels voor de onderdelen:
 - Kies alleen gereedschap dat de taak echt nodig heeft.

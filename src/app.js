@@ -326,7 +326,7 @@ function tekenNav(){
     :`<a href="#vragen" class="zwak" data-kies="${a.id}"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span></a>`).join("");
   markeerNav();
 }
-function markeerNav(){$$(".zij a[data-nav]").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===huidigScherm?"page":"false"))}
+function markeerNav(){$$(".zij a[data-nav]").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===huidigScherm?"page":"false"));$("#navNieuw").setAttribute("aria-current",huidigScherm==="maken"?"page":"false")}
 $("#navAgents").addEventListener("click",e=>{const a=e.target.closest("[data-kies]");if(a){e.preventDefault();kies(a.dataset.kies,"vragen")}});
 function kies(id,scherm){huidig=AGENTS.find(a=>a.id===id)||AGENTS[0];tekenAgent();if(location.hash==="#"+scherm)route();else location.hash=scherm}
 $("#navNieuw").addEventListener("click",e=>{e.preventDefault();if(location.hash!=="#start")location.hash="start";setTimeout(()=>{$("#startVraag").focus();$("#startVraag").scrollIntoView({block:"center"})},60)});
@@ -785,7 +785,7 @@ async function api(pad,data){
   if(!r.ok){const f=new Error((j&&j.uitleg)||`De server gaf fout ${r.status}.`);f.code=j&&j.fout;throw f}
   return j;
 }
-const contextTekst=()=>`\n\n# Context\nVandaag is het ${datum(vandaag())}. Je werkt in De Junior, een testomgeving voor advocaten. Antwoord in het Nederlands. Een concept-e-mail verschijnt alleen op het scherm van de advocaat; er wordt niets verstuurd.`;
+const contextTekst=()=>`\n\n# Context\nVandaag is het ${datum(vandaag())}. Je werkt in De Junior, een testomgeving voor advocaten. Antwoord in het Nederlands en spreek de advocaat aan met je. Een concept-e-mail verschijnt alleen op het scherm van de advocaat; er wordt niets verstuurd.`;
 async function rondeEcht(agent,berichten,tools){
   if(!toegangscode)await vraagCodeHier();
   try{return await api("/api/ronde",{code:toegangscode,system:instructieVan(agent)+contextTekst(),messages:berichten,tools})}
@@ -949,7 +949,14 @@ function lokaleSpec(t,antw){const m=opzetVan(t),on=onderdelenVan({artikelen:m.ar
 let mk={tekst:"",fase:"begin",bezig:false,antw:[]};
 function begin(tekst){mk={tekst,fase:"begin",bezig:false,antw:[]};$("#mkVragen").hidden=true;$("#mkKlaar").hidden=true;
   if(location.hash==="#maken")tekenMaken();else location.hash="maken";stapVragen()}
-function zetMaakStap(){const n=mk.fase==="begin"?1:mk.fase.startsWith("vragen")?2:3;$$("#maakStappen li").forEach(li=>{const s=+li.dataset.s;li.className=s<n?"klaar":s===n?"aan":""})}
+function zetMaakStap(){const n=mk.fase==="begin"?1:mk.fase.startsWith("vragen")?2:3;$$("#maakStappen li").forEach(li=>{const s=+li.dataset.s;li.className=s<n?"klaar":s===n?"aan":""});
+  // Afgeronde stappen klappen in tot een korte samenvatting; zolang de agent nog niet klaar is, kun je ze wijzigen.
+  $("#mkTekstSamen").textContent=mk.tekst;$("#mkBeschrijf").classList.toggle("dicht",n>1);$("#mkVragen").classList.toggle("dicht",n>2);
+  $("#mkAntwSamen").innerHTML=mk.antw.length?`<dl>${mk.antw.map(x=>`<dt>${esc(x.vraag)}</dt><dd>${esc(x.antwoord)}</dd>`).join("")}</dl>`:'<p>Je sloeg de vragen over.</p>';
+  $$("[data-mk-wijzig]").forEach(b=>b.hidden=mk.bezig||mk.fase==="klaar")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mk-wijzig]");if(!b||mk.bezig)return;
+  if(b.dataset.mkWijzig==="1"){mk.fase="begin";$("#mkVragen").hidden=true;$("#mkKlaar").hidden=true;zetMaakStap();const t=$("#mkTekst");t.focus();t.setSelectionRange(t.value.length,t.value.length);requestAnimationFrame(groei)}
+  else{mk.fase="vragen";$("#mkKlaar").hidden=true;zetMaakStap()}});
 function tekenMaken(){if(document.activeElement!==$("#mkTekst"))$("#mkTekst").value=mk.tekst;$("#mkTekst").classList.add("schrijf");zetMaakStap();requestAnimationFrame(groei)}
 const laadZin=t=>`<p class="bezig-tekst"><span class="draaier" aria-hidden="true"></span>${t}</p>`;
 const foutBlok=(t,wat)=>`<p class="tl-fout">${esc(t)}</p><div class="acties"><button type="button" class="knop klein" data-mk-opnieuw="${wat}">Probeer opnieuw</button></div>`;

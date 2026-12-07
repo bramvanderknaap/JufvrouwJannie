@@ -79,12 +79,14 @@
   <ol class="maakstappen" id="maakStappen" aria-label="Stappen"><li data-s="1">Beschrijven</li><li data-s="2">Vragen</li><li data-s="3">Uitproberen</li></ol>
   <div data-codeplek></div>
   <form class="maakkaart" id="mkBeschrijf">
-    <div class="mk-kop"><span class="mk-nr">1</span><b>Wat wil je uitbesteden?</b></div>
+    <div class="mk-kop"><span class="mk-nr">1</span><b>Wat wil je uitbesteden?</b><button type="button" class="platknop mk-wijzig" data-mk-wijzig="1">Wijzig</button></div>
+    <p class="mk-samen" id="mkTekstSamen"></p>
     <textarea id="mkTekst" class="mk-veld" rows="3" aria-label="Wat wil je uitbesteden?" placeholder="Beschrijf het zoals je het aan een stagiair zou vragen."></textarea>
     <div class="acties"><span class="l2 klein">Gebruik geen echte cliëntgegevens.</span><button class="knop" type="submit" id="mkVerder">Verder</button></div>
   </form>
   <div class="maakkaart" id="mkVragen" hidden>
-    <div class="mk-kop"><span class="mk-nr">2</span><b>Een paar vragen</b></div>
+    <div class="mk-kop"><span class="mk-nr">2</span><b>Een paar vragen</b><button type="button" class="platknop mk-wijzig" data-mk-wijzig="2">Wijzig</button></div>
+    <div class="mk-samen" id="mkAntwSamen"></div>
     <div id="mkVragenInh"></div>
   </div>
   <div class="maakkaart" id="mkKlaar" hidden>
