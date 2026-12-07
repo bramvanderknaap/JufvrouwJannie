@@ -44,22 +44,23 @@
   <div class="welkom" id="welkom">
     <div class="welkom-kop"><b>Zo werkt De Junior</b><button class="platknop" id="welkomWeg" type="button">Verbergen</button></div>
     <ol>
-      <li><span class="nr">1</span><div><b>Beschrijf de taak</b><p>Typ hieronder in één zin wat je agent moet doen. Je krijgt meteen een eerste opzet.</p></div></li>
-      <li><span class="nr">2</span><div><b>Pas aan en test</b><p>Loop de stappen in de zijbalk door. Test hem met zaken waarvan je het antwoord al weet.</p></div></li>
+      <li><span class="nr">1</span><div><b>Beschrijf de taak</b><p>Beschrijf hieronder kort wat je agent moet doen. Je krijgt meteen een eerste opzet.</p></div></li>
+      <li><span class="nr">2</span><div><b>Pas aan en test</b><p>Loop de stappen in de zijbalk door en pas aan waar nodig. Test hem met zaken waarvan je het antwoord al weet.</p></div></li>
       <li><span class="nr">3</span><div><b>Deel hem</b><p>Publiceer hem in de Bibliotheek. Andere advocaten kunnen hem waarderen en overnemen.</p></div></li>
     </ol>
   </div>
 
   <form class="zoekgroot" id="startForm">
-    <input id="startVraag" placeholder="Beschrijf in één zin wat je nieuwe agent moet doen" aria-label="Beschrijf wat je nieuwe agent moet doen">
+    <textarea id="startVraag" rows="2" placeholder="Beschrijf kort wat je nieuwe agent moet doen" aria-label="Beschrijf kort wat je nieuwe agent moet doen"></textarea>
     <button class="knop groot" type="submit">Maak een opzet</button>
   </form>
   <div class="voorbeelden">
     <span class="l2 klein" style="align-self:center">Bijvoorbeeld:</span>
-    <button type="button" data-vul="Controleer een conceptdagvaarding op de wettelijke vereisten.">Dagvaarding controleren</button>
-    <button type="button" data-vul="Vat een processtuk samen met de stellingen van beide partijen.">Processtuk samenvatten</button>
-    <button type="button" data-vul="Schrijf een conceptbrief aan de wederpartij op basis van mijn aantekeningen.">Brief aan de wederpartij</button>
+    <button type="button" data-vul="Controleer of alle wetsartikelen en uitspraken in een processtuk bestaan en zeggen wat er staat.">Bronnen in een stuk controleren</button>
+    <button type="button" data-vul="Bereken de wettelijke rente over een vordering vanaf de vervaldatum tot vandaag.">Wettelijke rente berekenen</button>
+    <button type="button" data-vul="Zoek elke week nieuwe uitspraken over mijn onderwerpen en zet een overzicht klaar.">Nieuwe uitspraken bijhouden</button>
   </div>
+  <p class="groep-voet start-tip">Een agent loont bij werk dat hij zelf moet opzoeken, uitrekenen of bijhouden. Een tekst samenvatten of een brief schrijven kan elk taalmodel ook zonder agent.</p>
   <h2 class="sectie">Je agents</h2>
   <div class="tegels" id="tegels"></div>
   <div class="groep-kop">Populair in de Bibliotheek</div>
@@ -246,7 +247,7 @@
   </div>
   <div class="voorbeelden" id="biebGebieden"></div>
   <div class="bieb-lijst" id="biebLijst"></div>
-  <p class="groep-voet" style="margin-top:16px">In deze preview zijn de andere advocaten en hun agents verzonnen. Je waarderingen worden alleen in deze browser bewaard.</p>
+  <p class="groep-voet" style="margin-top:16px">De agents hierboven zijn voorbeelden; de aantallen zijn nog niet echt. Je waarderingen worden alleen in deze browser bewaard.</p>
 </section>
 
 <!-- ================= GEDEELDE AGENT ================= -->
