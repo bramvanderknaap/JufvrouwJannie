@@ -1,29 +1,33 @@
 /* Layout: zoals een Mac-app. Doorschijnende zijbalk met waar je bent, één onderwerp per scherm, grote titel die bij scrollen in de werkbalk schuift.
    De instructie is een echt document (schreefletter); de rest van de app is rustige systeemletter. */
 :root{
-  --bg:#f5f5f7; --vlak:#ffffff; --zij:rgba(234,234,239,.78); --label:#1d1d1f; --label2:rgba(60,60,67,.64); --label3:rgba(60,60,67,.34);
-  --scheid:rgba(60,60,67,.14); --vul:rgba(118,118,128,.12); --vul2:rgba(118,118,128,.07);
-  --tint:#2456d3; --tint-zacht:rgba(36,86,211,.09); --op-tint:#ffffff;
+  --bg:#f3f7f9; --vlak:#ffffff; --zij:#003145; --label:#333333; --label2:#707070; --label3:#a7a9ac;
+  --scheid:rgba(0,49,69,.14); --vul:rgba(0,49,69,.08); --vul2:rgba(0,49,69,.045);
+  --tint:#c84209; --tint-zacht:rgba(200,66,9,.09); --op-tint:#ffffff;
+  --merk:#003145; --op-merk:#ffffff; --kop:#003145; --knop:#c84209; --op-knop:#ffffff; --accent:#fb5a17;
   --groen:#248a3d; --groen-vul:#34c759; --oranje:#b25000; --oranje-vul:#ff9f0a; --rood:#d70015; --rood-vul:#ff3b30; --paars:#8944ab; --paars-vul:#af52de;
   --marker:rgba(255,214,10,.38);
-  --schaduw:0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.12);
+  --schaduw:0 0 0 .5px rgba(0,49,69,.07),0 1px 2px rgba(0,49,69,.05),0 15px 30px -14px rgba(0,49,69,.18);
   --schaduw-pop:0 0 0 .5px rgba(0,0,0,.1),0 12px 40px -8px rgba(0,0,0,.25);
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable","Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --sans:"Inter Variable","Inter","Helvetica Neue",Arial,system-ui,sans-serif;
+  --slab:"Arvo",Rockwell,"Roboto Slab",Georgia,serif;
   --serif:ui-serif,"New York","Source Serif 4 Variable","Source Serif 4",Georgia,serif;
   --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
   --veer:cubic-bezier(.22,1,.36,1);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#000000; --vlak:#1c1c1e; --zij:rgba(28,28,30,.82); --label:#f5f5f7; --label2:rgba(235,235,245,.62); --label3:rgba(235,235,245,.3);
-  --scheid:rgba(84,84,88,.5); --vul:rgba(118,118,128,.26); --vul2:rgba(118,118,128,.16);
-  --tint:#6b95ff; --tint-zacht:rgba(107,149,255,.14); --op-tint:#000000;
+  --bg:#001726; --vlak:#072a3b; --zij:#003145; --label:#eef3f6; --label2:rgba(238,243,246,.68); --label3:rgba(238,243,246,.38);
+  --scheid:rgba(183,208,226,.2); --vul:rgba(183,208,226,.15); --vul2:rgba(183,208,226,.08);
+  --tint:#fb5a17; --tint-zacht:rgba(251,90,23,.16); --op-tint:#001726;
+  --merk:#b7d0e2; --op-merk:#001726; --kop:#eef3f6; --knop:#c84209; --op-knop:#ffffff; --accent:#fb5a17;
   --groen:#30d158; --groen-vul:#30d158; --oranje:#ffb340; --oranje-vul:#ff9f0a; --rood:#ff6961; --rood-vul:#ff453a; --paars:#da8fff; --paars-vul:#bf5af2;
   --marker:rgba(255,214,10,.22);
   --schaduw:0 0 0 .5px rgba(255,255,255,.08); --schaduw-pop:0 0 0 .5px rgba(255,255,255,.12),0 16px 48px -8px rgba(0,0,0,.7); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#000000; --vlak:#1c1c1e; --zij:rgba(28,28,30,.82); --label:#f5f5f7; --label2:rgba(235,235,245,.62); --label3:rgba(235,235,245,.3);
-  --scheid:rgba(84,84,88,.5); --vul:rgba(118,118,128,.26); --vul2:rgba(118,118,128,.16);
-  --tint:#6b95ff; --tint-zacht:rgba(107,149,255,.14); --op-tint:#000000;
+  --bg:#001726; --vlak:#072a3b; --zij:#003145; --label:#eef3f6; --label2:rgba(238,243,246,.68); --label3:rgba(238,243,246,.38);
+  --scheid:rgba(183,208,226,.2); --vul:rgba(183,208,226,.15); --vul2:rgba(183,208,226,.08);
+  --tint:#fb5a17; --tint-zacht:rgba(251,90,23,.16); --op-tint:#001726;
+  --merk:#b7d0e2; --op-merk:#001726; --kop:#eef3f6; --knop:#c84209; --op-knop:#ffffff; --accent:#fb5a17;
   --groen:#30d158; --groen-vul:#30d158; --oranje:#ffb340; --oranje-vul:#ff9f0a; --rood:#ff6961; --rood-vul:#ff453a; --paars:#da8fff; --paars-vul:#bf5af2;
   --marker:rgba(255,214,10,.22);
   --schaduw:0 0 0 .5px rgba(255,255,255,.08); --schaduw-pop:0 0 0 .5px rgba(255,255,255,.12),0 16px 48px -8px rgba(0,0,0,.7); color-scheme:dark}
@@ -112,7 +116,7 @@ h2.sectie{font-size:20px;font-weight:600;letter-spacing:-.016em;margin:36px 0 10
 .stapper output{min-width:28px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
 
 /* gegroepeerde lijsten (zoals Instellingen) */
-.groep{background:var(--vlak);border-radius:12px;box-shadow:var(--schaduw);overflow:hidden}
+.groep{background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);overflow:hidden}
 .groep-kop{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:28px 4px 8px}
 .groep-voet{font-size:13px;color:var(--label2);margin:8px 16px 0;max-width:64ch}
 .rij{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:46px;position:relative}
@@ -127,10 +131,10 @@ a.rij:hover,button.rij:hover{background:var(--vul2)}
 button.rij{width:100%;border:0;background:none;text-align:left}
 .ikoon{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none;font:600 15px var(--sans)}
 .ikoon svg.ic{width:17px;height:17px;stroke-width:2}
-.i-blauw{background:#0a84ff}.i-indigo{background:#5e5ce6}.i-oranje{background:#ff9f0a}.i-groen{background:#30b158}.i-grijs{background:#8e8e93}.i-teal{background:#30a8c7}.i-rood{background:#ff453a}.i-paars{background:#bf5af2}
+.i-blauw{background:#1d8bb5}.i-indigo{background:#003145}.i-oranje{background:#c84209}.i-groen{background:#5c6224}.i-grijs{background:#707070}.i-teal{background:#136f55}.i-rood{background:#891b2d}.i-paars{background:#531948}
 
 /* voorstel van de assistent */
-.voorstel{display:flex;gap:12px;align-items:flex-start;background:var(--tint-zacht);border-radius:12px;padding:14px 16px;margin:16px 0;animation:in .4s var(--veer) both}
+.voorstel{display:flex;gap:12px;align-items:flex-start;background:var(--tint-zacht);border-radius:6px;padding:14px 16px;margin:16px 0;animation:in .4s var(--veer) both}
 .voorstel>.ic{color:var(--tint);margin-top:1px}
 .voorstel b{font-weight:600}
 .voorstel p{font-size:14px}
@@ -140,7 +144,7 @@ button.rij{width:100%;border:0;background:none;text-align:left}
 @keyframes in{from{opacity:0;transform:translateY(6px) scale(.99)}}
 
 /* ---------- start ---------- */
-.zoekgroot{display:flex;gap:10px;align-items:center;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:8px 8px 8px 18px;margin-top:22px}
+.zoekgroot{display:flex;gap:10px;align-items:center;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:8px 8px 8px 18px;margin-top:22px}
 .zoekgroot input,.zoekgroot textarea{flex:1;min-width:0;border:0;background:none;outline:none;font-size:17px;height:40px}
 .zoekgroot textarea{height:auto;min-height:48px;resize:none;font:inherit;font-size:17px;line-height:1.4;padding:4px 0;color:inherit}
 .zoekgroot input::placeholder,.zoekgroot textarea::placeholder{color:var(--label3)}
@@ -150,7 +154,7 @@ button.rij{width:100%;border:0;background:none;text-align:left}
 .voorbeelden button:hover{background:var(--vul)}
 .voorbeelden button:active{transform:scale(.97)}
 .tegels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
-.tegel{display:grid;gap:8px;align-content:start;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:16px;color:inherit;transition:transform .15s var(--veer)}
+.tegel{display:grid;gap:8px;align-content:start;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:16px;color:inherit;transition:transform .15s var(--veer)}
 .tegel:active{transform:scale(.98)}
 .tegel b{font-size:16px;font-weight:600;letter-spacing:-.012em}
 .tegel p{font-size:13.5px;color:var(--label2)}
@@ -211,7 +215,7 @@ body.techniek .tech{display:block!important}
 
 /* ---------- proefdraaien ---------- */
 .proef{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-.taakvak{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:14px 16px 12px}
+.taakvak{background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:14px 16px 12px}
 .taakvak textarea{width:100%;border:0;background:none;resize:none;outline:none;font-size:15px;line-height:1.5;min-height:68px}
 .taakvak .acties{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;border-top:.5px solid var(--scheid);padding-top:10px;margin-top:6px}
 .tijdlijn{list-style:none;margin:22px 0 0;padding:0;position:relative}
@@ -230,20 +234,20 @@ body.techniek .tech{display:block!important}
 .citaat small{display:block;font-family:var(--sans);font-size:12.5px;color:var(--label2);margin-top:4px;letter-spacing:-.003em}
 .typer::after{content:"";display:inline-block;width:2px;height:1em;background:var(--tint);margin-left:2px;vertical-align:-2px;animation:knip 1s steps(1) infinite}
 @keyframes knip{50%{opacity:0}}
-.paraafkaart{margin-top:8px;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);overflow:hidden}
+.paraafkaart{margin-top:8px;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);overflow:hidden}
 .paraafkaart .mail{padding:14px 16px;border-bottom:.5px solid var(--scheid);font-size:14.5px}
 .paraafkaart .mail .onderwerp{font-weight:600;margin-bottom:8px}
 .paraafkaart .mail p+p{margin-top:6px}
 .paraafkaart .acties{display:flex;gap:10px;align-items:center;padding:12px 16px;flex-wrap:wrap}
 .paraafkaart .acties span{font-size:13px;color:var(--label2);margin-left:auto}
 .getekend{font-family:var(--serif);font-style:italic;color:var(--tint);font-size:16px}
-.antwoordkaart{margin-top:8px;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:16px 18px}
+.antwoordkaart{margin-top:8px;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:16px 18px}
 .antwoordkaart p+p{margin-top:8px}
 .antwoordkaart .bron{font-size:13px;color:var(--label2)}
 .leeg{margin-top:22px;text-align:center;color:var(--label2);font-size:14px;padding:30px 12px}
 .leeg svg{display:block;margin:0 auto 10px;width:96px;height:96px}
 
-.statuskaart{position:sticky;top:calc(env(safe-area-inset-top,0px) + 68px);background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px}
+.statuskaart{position:sticky;top:calc(env(safe-area-inset-top,0px) + 68px);background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:18px}
 .lusring{display:block;width:150px;height:150px;margin:2px auto 6px}
 .lusring path{fill:none;stroke-width:11;stroke-linecap:round;stroke:var(--vul);transition:stroke .35s}
 .lusring path.aan{stroke:var(--tint)}
@@ -290,7 +294,7 @@ body.techniek .tech{display:block!important}
 
 /* ---------- popover en melding ---------- */
 .pop{position:fixed;z-index:50;width:min(360px,calc(100vw - 24px));background:color-mix(in srgb,var(--vlak) 88%,transparent);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
-  border-radius:14px;box-shadow:var(--schaduw-pop);padding:14px 16px;font-size:14px;opacity:0;transform:scale(.94);pointer-events:none;transition:opacity .18s,transform .32s var(--veer)}
+  border-radius:6px;box-shadow:var(--schaduw-pop);padding:14px 16px;font-size:14px;opacity:0;transform:scale(.94);pointer-events:none;transition:opacity .18s,transform .32s var(--veer)}
 .pop.open{opacity:1;transform:none;pointer-events:auto}
 .pop h4{margin:0 0 6px;font-size:14px;font-weight:600}
 .pop p+p{margin-top:8px}
@@ -348,6 +352,7 @@ body.techniek .tech{display:block!important}
 .mini{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;flex:none}
 .zij a .mini svg.ic{width:14px;height:14px;stroke-width:2;color:#fff}
 .zij a.zwak .mini{opacity:.75}
+.zij a.zwak.rustig{color:var(--label)} .zij a.zwak.rustig .mini{opacity:1}
 .gedeeld-ic{margin-left:auto;display:inline-flex}
 .zij a .gedeeld-ic svg.ic{width:15px;height:15px;color:var(--groen)}
 .snr{width:18px;height:18px;border-radius:50%;background:var(--vul);color:var(--label2);display:inline-grid;place-items:center;font-size:11px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
@@ -356,7 +361,7 @@ body.techniek .tech{display:block!important}
 .zij a.sub{padding-top:5px;padding-bottom:5px}
 .nieuwlink{color:var(--tint)!important;margin-top:2px}
 
-.welkom{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:16px 18px 18px;margin-top:22px}
+.welkom{background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:16px 18px 18px;margin-top:22px}
 .welkom-kop{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .welkom-kop b{font-size:15px;font-weight:600}
 .welkom-kop .platknop{font-size:13px}
@@ -367,7 +372,7 @@ body.techniek .tech{display:block!important}
 .welkom li p{font-size:13.5px;color:var(--label2);margin-top:2px}
 
 .stapnr{font-size:13px;font-weight:600;color:var(--tint);margin:4px 0 4px;letter-spacing:-.003em}
-.volgende{display:flex;align-items:center;gap:16px;margin-top:36px;padding:16px 18px;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw)}
+.volgende{display:flex;align-items:center;gap:16px;margin-top:36px;padding:16px 18px;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw)}
 .volgende .tekst{flex:1;min-width:0;display:grid;gap:1px}
 .volgende .tekst span{font-size:12.5px;color:var(--label2)}
 .volgende .tekst b{font-size:16px;font-weight:600;letter-spacing:-.012em}
@@ -394,7 +399,7 @@ body.techniek .tech{display:block!important}
 
 body.is-termijn .niet-termijn{display:none!important}
 body:not(.is-termijn) .alleen-termijn{display:none!important}
-.leegvak{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:22px 22px;max-width:62ch}
+.leegvak{background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:22px 22px;max-width:62ch}
 .leegvak b{font-size:16px;font-weight:600}
 .leegvak p{font-size:14.5px;color:var(--label2);margin-top:6px}
 
@@ -417,7 +422,7 @@ body:not(.is-termijn) .alleen-termijn{display:none!important}
 #biebGebieden{margin-top:14px}
 .voorbeelden button[aria-pressed="true"]{background:var(--label);color:var(--bg)}
 .bieb-lijst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
-.bieb-kaart{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;animation:in .35s var(--veer) both}
+.bieb-kaart{background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;animation:in .35s var(--veer) both}
 .bieb-kaart.voorbeeld{max-width:440px}
 .bk-kop{display:flex;gap:11px;align-items:center}
 .bk-titel{min-width:0;display:grid}
@@ -467,7 +472,7 @@ body:not(.is-termijn) .alleen-termijn{display:none!important}
 .modus .bol{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--label3)}
 .modus.echt .bol{background:var(--groen-vul)}
 .modus b{color:var(--label);font-weight:600}
-.codevak{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:14px 16px;margin:0 0 16px}
+.codevak{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:14px 16px;margin:0 0 16px}
 .codevak .tekst{flex:1 1 260px;min-width:0}
 .codevak small{display:block;font-size:13px;color:var(--label2);margin-top:2px}
 .codevak input{height:32px;border-radius:8px;border:.5px solid var(--scheid);background:var(--bg);padding:0 10px;font-size:15px;width:180px;color:inherit}
@@ -486,7 +491,7 @@ body:not(.is-termijn) .alleen-termijn{display:none!important}
 /* =========================================================
    Vraag stellen: formulier, antwoord bovenaan
    ========================================================= */
-.vraagkaart{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px 18px 14px;max-width:720px}
+.vraagkaart{background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:18px 18px 14px;max-width:720px}
 .velden{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end}
 .veld{display:grid;gap:6px}
 .veld>span,.eigenvraag>span{font-size:13px;font-weight:600;color:var(--label2)}
@@ -501,7 +506,7 @@ body:not(.is-termijn) .alleen-termijn{display:none!important}
 .vraagkaart .knop{height:40px;padding:0 18px;font-size:15px}
 body:not(.echt) .alleen-echt{display:none!important}
 
-.uitkomst{margin-top:18px;max-width:720px;background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px 20px;animation:in .35s var(--veer) both}
+.uitkomst{margin-top:18px;max-width:720px;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:18px 20px;animation:in .35s var(--veer) both}
 .uitkomst-kop{display:grid;gap:2px;padding-bottom:14px;margin-bottom:14px;border-bottom:.5px solid var(--scheid)}
 .uitkomst-kop span{font-size:13px;font-weight:600;color:var(--label2)}
 .uitkomst-kop b{font-size:30px;font-weight:700;letter-spacing:-.022em;line-height:1.15;color:var(--label)}
@@ -538,7 +543,7 @@ body:not(.techniek) .proef{grid-template-columns:minmax(0,1fr)}
 .maakstappen li.aan{color:var(--label);font-weight:600}
 .maakstappen li.aan::before{background:var(--tint);color:var(--op-tint)}
 .maakstappen li.klaar::before{content:"✓";background:var(--groen-vul);color:#fff}
-.maakkaart{background:var(--vlak);border-radius:14px;box-shadow:var(--schaduw);padding:18px 20px;max-width:760px;margin-top:16px;animation:in .35s var(--veer) both}
+.maakkaart{background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:18px 20px;max-width:760px;margin-top:16px;animation:in .35s var(--veer) both}
 .mk-kop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .mk-kop b{font-size:17px;font-weight:600;letter-spacing:-.014em}
 .mk-nr{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--op-tint);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
@@ -554,7 +559,7 @@ body:not(.techniek) .proef{grid-template-columns:minmax(0,1fr)}
 .rij.keus.anders .tekst{flex:none;width:62px}
 .rij.keus.anders input{flex:1;min-width:0;border:0;background:var(--vul);border-radius:8px;padding:6px 10px;font-size:14.5px;color:var(--label)}
 
-.werkkaart{border-radius:12px;box-shadow:0 0 0 .5px var(--scheid);background:var(--bg);overflow:hidden}
+.werkkaart{border-radius:6px;box-shadow:0 0 0 .5px var(--scheid);background:var(--bg);overflow:hidden}
 #ovWerkkaart .werkkaart{background:var(--vlak);box-shadow:var(--schaduw);margin-bottom:16px}
 .wk-kop{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:.5px solid var(--scheid)}
 .wk-kop .ikoon{width:36px;height:36px;border-radius:9px}
@@ -598,3 +603,27 @@ body:not(.techniek) .proef{grid-template-columns:minmax(0,1fr)}
 .mk-samen dd{margin:0 0 6px;color:var(--label)}
 .mk-samen dd:last-child{margin-bottom:0}
 @media (max-width:860px){.mk-samen{padding-left:0}}
+
+/* ===== Huisstijl in de geest van Osborne Clarke =====
+   Kleuren uit de stylesheet van osborneclarke.com (OC-blauw #003145, OC-oranje #c84209, felle accentlijn #fb5a17, off-white #f3f7f9).
+   Hun letters (Akzidenz Grotesk, ITC Lubalin) zijn in licentie; hier vrije vervangers: Inter en de schreefletter Arvo.
+   Geen naam of logo van Osborne Clarke. */
+.grote-titel,h2.sectie,.deelkop,.tegel b,.bieb-kaart b,.mk-kop b,.wk-kop b,.uitkomst-kop b{font-family:var(--slab);font-weight:400;letter-spacing:-.01em;color:var(--kop)}
+.grote-titel{letter-spacing:-.015em}
+.uitkomst-kop b{color:var(--kop)}
+.tegel:not(.tegel-nieuw),.bieb-kaart{border-bottom:3px solid var(--accent)}
+.knop{background:var(--knop);color:var(--op-knop);border-radius:999px;font-weight:700}
+.knop.groot,.knop.klein{border-radius:999px}
+.knop.zacht{background:var(--tint-zacht);color:var(--tint)}
+.welkom .nr,.mk-nr,.maakstappen li.aan::before{background:var(--merk);color:var(--op-merk)}
+/* zijbalk in OC-blauw */
+.zij{background:var(--zij);backdrop-filter:none;-webkit-backdrop-filter:none;border-right:0;color:var(--label);
+  --label:#ffffff;--label2:rgba(255,255,255,.72);--label3:rgba(255,255,255,.52);--vul:rgba(255,255,255,.13);--vul2:rgba(255,255,255,.07);
+  --scheid:rgba(255,255,255,.16);--vlak:rgba(255,255,255,.22);--tint:#ff8a5c;--op-tint:#003145}
+.zij a[aria-current="page"]{background:rgba(255,255,255,.12)}
+@media (min-width:861px){.zij a[aria-current="page"]{box-shadow:inset 3px 0 0 var(--accent)}}
+.zij a[aria-current="page"] .snr{background:var(--accent);color:#ffffff}
+.merk-ic{background:#ffffff;color:#003145;font:400 17px var(--slab);border-radius:4px}
+.merk b{font-family:var(--slab);font-weight:400;font-size:16px;letter-spacing:0}
+
+.zij .mini{box-shadow:0 0 0 1px rgba(255,255,255,.28)}

@@ -315,15 +315,17 @@ const AGENTVIEWS=["overzicht","vragen",...STAPPEN.map(s=>s[0]),"delen","register
 const OUD={proefdraaien:"vragen",gereedschap:"mag",stukken:"mag",regels:"mag"};
 const ANKER={"mag-stukken":"mag","mag-regels":"mag","mag-gereedschap":"mag"};
 const ALLE=["start","maken","uitleg","bibliotheek","gedeeld",...AGENTVIEWS];
+// De onderdelen van een agent staan alleen open als je met die agent bezig bent.
 function tekenNav(){
-  $("#navAgents").innerHTML=AGENTS.map(a=>a===huidig?
+  const open=AGENTVIEWS.includes(huidigScherm);
+  $("#navAgents").innerHTML=AGENTS.map(a=>open&&a===huidig?
     `<a href="#vragen" data-nav="vragen-kop" class="agentregel"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span>${a.publiek?`<span class="gedeeld-ic" title="Gedeeld in de Bibliotheek">${ic("wereld")}</span>`:""}</a>`+
     `<a href="#vragen" data-nav="vragen" class="sub"><span class="snr">${ic("play")}</span>Vraag stellen</a>`+
     `<a href="#overzicht" data-nav="overzicht" class="sub"><span class="snr">${ic("pen")}</span>Aanpassen</a>`+
     `<div class="substappen">`+STAPPEN.map(([v,n,i],k)=>`<a href="#${v}" data-nav="${v}" class="sub sub2"><span class="snr">${k+1}</span>${n}${v==="proefzaken"&&a.termijn?'<span class="navstand" id="navStand"></span>':""}</a>`).join("")+`</div>`+
     `<a href="#register" data-nav="register" class="sub"><span class="snr">${ic("klok")}</span>Geschiedenis</a>`+
     `<a href="#delen" data-nav="delen" class="sub"><span class="snr">${ic("wereld")}</span>Delen</a>`
-    :`<a href="#vragen" class="zwak" data-kies="${a.id}"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span></a>`).join("");
+    :`<a href="#vragen" class="zwak${open?"":" rustig"}" data-kies="${a.id}"><span class="mini ${a.kleur}">${ic(a.svg)}</span><span class="nm">${esc(a.naam)}</span></a>`).join("");
   markeerNav();
 }
 function markeerNav(){$$(".zij a[data-nav]").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===huidigScherm?"page":"false"));$("#navNieuw").setAttribute("aria-current",huidigScherm==="maken"?"page":"false")}
@@ -342,7 +344,7 @@ function route(){
   if(v==="gedeeld"&&!alleBieb().find(b=>b.id===gedeeldId))v="bibliotheek";
   huidigScherm=v;sluitPop();
   $$("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
-  markeerNav();
+  tekenNav();
   document.body.classList.toggle("is-termijn",!!huidig.termijn);
   $("#balkProef").hidden=!AGENTVIEWS.includes(v)||v==="vragen";
   $("#inhoud").classList.toggle("breed",v==="vragen"&&document.body.classList.contains("techniek"));
