@@ -471,10 +471,6 @@ body:not(.is-termijn) .alleen-termijn{display:none!important}
 .modus .bol{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--label3)}
 .modus.echt .bol{background:var(--groen-vul)}
 .modus b{color:var(--label);font-weight:600}
-.codevak{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--vlak);border-radius:6px;box-shadow:var(--schaduw);padding:14px 16px;margin:0 0 16px}
-.codevak .tekst{flex:1 1 260px;min-width:0}
-.codevak small{display:block;font-size:13px;color:var(--label2);margin-top:2px}
-.codevak input{height:32px;border-radius:8px;border:.5px solid var(--scheid);background:var(--bg);padding:0 10px;font-size:15px;width:180px;color:inherit}
 .tl-fout{margin-top:4px;color:var(--rood);font-size:14px}
 .citaat a,.antwoordkaart a{color:var(--tint)}
 .opsom span{display:block;padding-left:14px;position:relative}
