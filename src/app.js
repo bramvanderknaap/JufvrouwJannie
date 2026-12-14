@@ -960,6 +960,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-mk-wijzig]
   if(b.dataset.mkWijzig==="1"){mk.fase="begin";$("#mkVragen").hidden=true;$("#mkKlaar").hidden=true;zetMaakStap();const t=$("#mkTekst");t.focus();t.setSelectionRange(t.value.length,t.value.length);requestAnimationFrame(groei)}
   else{mk.fase="vragen";$("#mkKlaar").hidden=true;zetMaakStap()}});
 function tekenMaken(){if(document.activeElement!==$("#mkTekst"))$("#mkTekst").value=mk.tekst;$("#mkTekst").classList.add("schrijf");zetMaakStap();requestAnimationFrame(groei)}
+const wachtCode='<p class="l2">Vul hierboven eerst de toegangscode in. Daarna gaat De Junior verder.</p>';
 const laadZin=t=>`<p class="bezig-tekst"><span class="draaier" aria-hidden="true"></span>${t}</p>`;
 const foutBlok=(t,wat)=>`<p class="tl-fout">${esc(t)}</p><div class="acties"><button type="button" class="knop klein" data-mk-opnieuw="${wat}">Probeer opnieuw</button></div>`;
 $("#mkBeschrijf").addEventListener("submit",e=>{e.preventDefault();const v=$("#mkTekst").value.trim();if(!v){$("#mkTekst").focus();melding("Vertel eerst kort wat je wilt uitbesteden");return}mk.tekst=v;stapVragen()});
@@ -970,7 +971,8 @@ async function stapVragen(){
   $("#mkKlaar").hidden=true;const box=$("#mkVragen");box.hidden=false;
   $("#mkVragenInh").innerHTML=laadZin("De Junior leest je beschrijving en bedenkt een paar vragen…");
   requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}));
-  try{const r=ECHT?await bouwApi("vragen",{beschrijving:mk.tekst}):(await wacht(700),lokaleVragen(mk.tekst));mk.fase="vragen";toonMaakVragen(r)}
+  try{if(ECHT&&!toegangscode){$("#mkVragenInh").innerHTML=wachtCode;await vraagCodeHier();$("#mkVragenInh").innerHTML=laadZin("De Junior leest je beschrijving en bedenkt een paar vragen…")}
+    const r=ECHT?await bouwApi("vragen",{beschrijving:mk.tekst}):(await wacht(700),lokaleVragen(mk.tekst));mk.fase="vragen";toonMaakVragen(r)}
   catch(e){mk.fase="begin";$("#mkVragenInh").innerHTML=foutBlok(e.message,"vragen")}
   finally{mk.bezig=false;zetMaakStap()}
 }
@@ -993,6 +995,7 @@ async function stapMaak(antw){
   $("#mkKlaarInh").innerHTML=laadZin("De Junior schrijft de instructie en kiest wat hij mag opzoeken. Dit duurt meestal 15 tot 30 seconden.");
   requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}));
   try{
+    if(ECHT&&!toegangscode){const vorige=$("#mkKlaarInh").innerHTML;$("#mkKlaarInh").innerHTML=wachtCode;await vraagCodeHier();$("#mkKlaarInh").innerHTML=vorige}
     const sp=ECHT?await bouwApi("maak",{beschrijving:mk.tekst,antwoorden:antw}):(await wacht(900),lokaleSpec(mk.tekst,antw));
     const a=agentVanSpec(sp,mk.tekst);mk.fase="klaar";huidig=a;tekenAgent();
     $("#mkKlaarKop").textContent="Je agent staat klaar";
@@ -1074,7 +1077,9 @@ async function testAllesEcht(){
   melding(`${g} van ${S.tests.length} proefzaken goed`);
 }
 // de code wordt gevraagd op het scherm waar je bent
-function vraagCodeHier(){const vak=$("#codeVak");const sec=$(`[data-view="${huidigScherm}"]`);const plek=sec&&sec.querySelector("[data-codeplek]");const m=sec&&sec.querySelector("[data-modus]");if(plek)plek.after(vak);else if(m)m.after(vak);return vraagCode()}
+// Het scherm uit het adres halen: direct na een klik op "Maak mijn agent" is het adres al #maken,
+// maar is het scherm nog niet gewisseld. Anders belandt het codevak op een verborgen scherm en wacht de pagina eindeloos.
+function vraagCodeHier(){const vak=$("#codeVak");const h=decodeURIComponent(location.hash.slice(1));const scherm=ALLE.includes(h)?h:huidigScherm;const sec=$(`[data-view="${scherm}"]`);const plek=sec&&sec.querySelector("[data-codeplek]");const m=sec&&sec.querySelector("[data-modus]");if(plek)plek.after(vak);else if(m)m.after(vak);const p=vraagCode();setTimeout(()=>{$("#codeInput").focus();vak.scrollIntoView({block:"nearest"})},80);return p}
 
 /* ===== register ===== */
 const regVan=a=>a.termijn?S.register:(a.register||(a.register=[]));
