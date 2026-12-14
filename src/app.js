@@ -759,9 +759,9 @@ async function draai(){
 /* ===== echte agent: Claude via /api/ronde, gereedschap via /api/gereedschap ===== */
 let ECHT=false;
 const NAAR_ID={zoek_wetsartikel:"wet",bereken_termijn:"termijn",maak_concept_email:"mail",haal_uitspraak:"uitspraken"};
-let toegangscode="";try{toegangscode=localStorage.getItem("junior-code")||""}catch(e){}
+try{localStorage.removeItem("junior-code")}catch(e){}
 async function laadStatus(){
-  try{const r=await fetch("/api/status",{cache:"no-store"});const j=r.ok?await r.json():null;ECHT=!!(j&&j.sleutel&&j.code)}catch(e){ECHT=false}
+  try{const r=await fetch("/api/status",{cache:"no-store"});const j=r.ok?await r.json():null;ECHT=!!(j&&j.sleutel)}catch(e){ECHT=false}
   zetModus();
 }
 function zetModus(){
@@ -777,10 +777,6 @@ function zetModus(){
   $("#registerVoet").textContent="Taken uit dit venster. Ze worden nog niet bewaard: herlaad je de pagina, dan is het register leeg.";
   tekenMiddelen();tekenTests();tekenRegister();stand();tekenTegels();
 }
-function vraagCode(){
-  const vak=$("#codeVak");vak.hidden=false;$("#codeInput").value="";$("#codeInput").focus();
-  return new Promise(res=>{vak.onsubmit=e=>{e.preventDefault();const v=$("#codeInput").value.trim();if(!v)return;toegangscode=v;try{localStorage.setItem("junior-code",v)}catch(x){}vak.hidden=true;res(v)}});
-}
 async function api(pad,data){
   const r=await fetch(pad,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
   let j=null;try{j=await r.json()}catch(e){}
@@ -789,9 +785,7 @@ async function api(pad,data){
 }
 const contextTekst=()=>`\n\n# Context\nVandaag is het ${datum(vandaag())}. Je werkt in De Junior, een testomgeving voor advocaten. Antwoord in het Nederlands en spreek de advocaat aan met je. Een concept-e-mail verschijnt alleen op het scherm van de advocaat; er wordt niets verstuurd.`;
 async function rondeEcht(agent,berichten,tools){
-  if(!toegangscode)await vraagCodeHier();
-  try{return await api("/api/ronde",{code:toegangscode,system:instructieVan(agent)+contextTekst(),messages:berichten,tools})}
-  catch(e){if(e.code==="code"){toegangscode="";try{localStorage.removeItem("junior-code")}catch(x){}melding("De toegangscode klopt niet");await vraagCodeHier();return rondeEcht(agent,berichten,tools)}throw e}
+  return await api("/api/ronde",{system:instructieVan(agent)+contextTekst(),messages:berichten,tools});
 }
 async function gereedschapEcht(blok){
   try{const j=await api("/api/gereedschap",{naam:blok.name,input:blok.input});return j.ok?{ok:true,uitkomst:j.uitkomst}:{ok:false,fout:j.fout}}
@@ -934,9 +928,7 @@ function agentVanSpec(sp,tekst){
   AGENTS.push(a);bewaar();return a;
 }
 async function bouwApi(fase,data){
-  if(!toegangscode)await vraagCodeHier();
-  try{return (await api("/api/bouw",{code:toegangscode,fase,...data})).uitkomst}
-  catch(e){if(e.code==="code"){toegangscode="";try{localStorage.removeItem("junior-code")}catch(x){}melding("De toegangscode klopt niet");await vraagCodeHier();return bouwApi(fase,data)}throw e}
+  return (await api("/api/bouw",{fase,...data})).uitkomst;
 }
 // zonder API-sleutel: vaste vragen en een sjabloon, zodat de route te zien is
 function lokaleVragen(t){return {begrip:"Je wilt een agent die dit voor je doet: "+t.replace(/[.!?]+$/,"")+".",opmerking:"",vragen:[
@@ -960,7 +952,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-mk-wijzig]
   if(b.dataset.mkWijzig==="1"){mk.fase="begin";$("#mkVragen").hidden=true;$("#mkKlaar").hidden=true;zetMaakStap();const t=$("#mkTekst");t.focus();t.setSelectionRange(t.value.length,t.value.length);requestAnimationFrame(groei)}
   else{mk.fase="vragen";$("#mkKlaar").hidden=true;zetMaakStap()}});
 function tekenMaken(){if(document.activeElement!==$("#mkTekst"))$("#mkTekst").value=mk.tekst;$("#mkTekst").classList.add("schrijf");zetMaakStap();requestAnimationFrame(groei)}
-const wachtCode='<p class="l2">Vul hierboven eerst de toegangscode in. Daarna gaat De Junior verder.</p>';
 const laadZin=t=>`<p class="bezig-tekst"><span class="draaier" aria-hidden="true"></span>${t}</p>`;
 const foutBlok=(t,wat)=>`<p class="tl-fout">${esc(t)}</p><div class="acties"><button type="button" class="knop klein" data-mk-opnieuw="${wat}">Probeer opnieuw</button></div>`;
 $("#mkBeschrijf").addEventListener("submit",e=>{e.preventDefault();const v=$("#mkTekst").value.trim();if(!v){$("#mkTekst").focus();melding("Vertel eerst kort wat je wilt uitbesteden");return}mk.tekst=v;stapVragen()});
@@ -971,7 +962,7 @@ async function stapVragen(){
   $("#mkKlaar").hidden=true;const box=$("#mkVragen");box.hidden=false;
   $("#mkVragenInh").innerHTML=laadZin("De Junior leest je beschrijving en bedenkt een paar vragen…");
   requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}));
-  try{if(ECHT&&!toegangscode){$("#mkVragenInh").innerHTML=wachtCode;await vraagCodeHier();$("#mkVragenInh").innerHTML=laadZin("De Junior leest je beschrijving en bedenkt een paar vragen…")}
+  try{
     const r=ECHT?await bouwApi("vragen",{beschrijving:mk.tekst}):(await wacht(700),lokaleVragen(mk.tekst));mk.fase="vragen";toonMaakVragen(r)}
   catch(e){mk.fase="begin";$("#mkVragenInh").innerHTML=foutBlok(e.message,"vragen")}
   finally{mk.bezig=false;zetMaakStap()}
@@ -995,7 +986,6 @@ async function stapMaak(antw){
   $("#mkKlaarInh").innerHTML=laadZin("De Junior schrijft de instructie en kiest wat hij mag opzoeken. Dit duurt meestal 15 tot 30 seconden.");
   requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}));
   try{
-    if(ECHT&&!toegangscode){const vorige=$("#mkKlaarInh").innerHTML;$("#mkKlaarInh").innerHTML=wachtCode;await vraagCodeHier();$("#mkKlaarInh").innerHTML=vorige}
     const sp=ECHT?await bouwApi("maak",{beschrijving:mk.tekst,antwoorden:antw}):(await wacht(900),lokaleSpec(mk.tekst,antw));
     const a=agentVanSpec(sp,mk.tekst);mk.fase="klaar";huidig=a;tekenAgent();
     $("#mkKlaarKop").textContent="Je agent staat klaar";
@@ -1066,7 +1056,6 @@ async function proefzaakEcht(t){
 let pzBezig=new Set();
 async function testAllesEcht(){
   const k=$("#testKnop");k.disabled=true;k.textContent="Bezig…";testUit=[];let kost=0;
-  if(!toegangscode){await vraagCodeHier()}
   const rij=[...S.tests.keys()];
   async function werker(){while(rij.length){const i=rij.shift();pzBezig.add(i);tekenTests();
     try{testUit[i]=await proefzaakEcht(S.tests[i]);kost+=testUit[i].kosten}catch(e){testUit[i]={uitkomst:null,ok:false,fout:e.message}}
@@ -1076,10 +1065,6 @@ async function testAllesEcht(){
   const g=testUit.filter(u=>u&&u.ok).length;$("#pzSub").textContent=`Zojuist gedraaid met Claude, ongeveer ${euroTekst(kost)}`;stand();
   melding(`${g} van ${S.tests.length} proefzaken goed`);
 }
-// de code wordt gevraagd op het scherm waar je bent
-// Het scherm uit het adres halen: direct na een klik op "Maak mijn agent" is het adres al #maken,
-// maar is het scherm nog niet gewisseld. Anders belandt het codevak op een verborgen scherm en wacht de pagina eindeloos.
-function vraagCodeHier(){const vak=$("#codeVak");const h=decodeURIComponent(location.hash.slice(1));const scherm=ALLE.includes(h)?h:huidigScherm;const sec=$(`[data-view="${scherm}"]`);const plek=sec&&sec.querySelector("[data-codeplek]");const m=sec&&sec.querySelector("[data-modus]");if(plek)plek.after(vak);else if(m)m.after(vak);const p=vraagCode();setTimeout(()=>{$("#codeInput").focus();vak.scrollIntoView({block:"nearest"})},80);return p}
 
 /* ===== register ===== */
 const regVan=a=>a.termijn?S.register:(a.register||(a.register=[]));
